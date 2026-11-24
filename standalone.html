@@ -451,18 +451,30 @@ function makeNoteBlock(record){
  block.innerHTML='<div class="note-card"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку">'+noteIcon('pen')+'</button></div>';
  block.querySelector('.note-copy').textContent=record.text;block.querySelector('.note-edit').onclick=()=>openNote(record);record.block=block;return block;
 }
-function saveNote(){
+function saveNote({keepView=false}={}){
  const value=noteField.value.trim();if(!activeNote||!value)return;
  const session=closeNote();let record=session.record;
  if(record){record.text=value;if(record.onSave)record.onSave(value);else record.block.querySelector('.note-copy').textContent=value;}
  else {record={id:'reader-note-'+(++noteSequence),text:value,mode:recap};noteRecords.set(record.id,record);insertNoteBlock(session.anchor,makeNoteBlock(record));}
- noteSaved=true;updateProgress();if(record.context==='audio'){record.focusAfterSave?.focus({preventScroll:true});return;}
+ noteSaved=true;updateProgress();if(keepView)return;if(record.context==='audio'){record.focusAfterSave?.focus({preventScroll:true});return;}
  const zoom=phone.getBoundingClientRect().height/812,top=record.block.getBoundingClientRect().top;
  programScroll(sc.scrollTop+(top-phone.getBoundingClientRect().top)/zoom-300);
  record.block.querySelector('.note-edit').focus({preventScroll:true});
 }
 $('#noteConfirm').onclick=saveNote;$('#noteCancel').onclick=()=>{const session=closeNote();if(session)(session.record?.focusAfterSave||$('#notes')).focus({preventScroll:true});};
 $('#notes').setAttribute('aria-label','Создать заметку');$('#notes').onclick=()=>openNote();
+// A background tap finishes editing; dragging or scrolling the book keeps it open.
+let outsideNoteGesture=null;
+const insideNoteEditor=target=>target.closest('#noteComposer,#noteKeyboard');
+document.addEventListener('pointerdown',e=>{outsideNoteGesture=activeNote&&!insideNoteEditor(e.target)?{x:e.clientX,y:e.clientY,scroll:sc.scrollTop,moved:false}:null;},true);
+document.addEventListener('pointermove',e=>{if(outsideNoteGesture&&Math.hypot(e.clientX-outsideNoteGesture.x,e.clientY-outsideNoteGesture.y)>12)outsideNoteGesture.moved=true;},true);
+document.addEventListener('pointercancel',()=>outsideNoteGesture=null,true);
+document.addEventListener('click',e=>{
+ const gesture=outsideNoteGesture;outsideNoteGesture=null;
+ if(!activeNote||!gesture||gesture.moved||insideNoteEditor(e.target)||Math.abs(sc.scrollTop-gesture.scroll)>2)return;
+ e.preventDefault();e.stopImmediatePropagation();
+ if(noteField.value.trim())saveNote({keepView:true});else closeNote();
+},true);
 document.addEventListener('keydown',e=>{if(!activeNote)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();$('#noteCancel').click();}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();saveNote();}},true);
 // The existing example note uses the same editor rather than a second input scenario.
 const exampleNote=$('#personalNote');exampleNote.removeAttribute('contenteditable');exampleNote.removeAttribute('role');exampleNote.removeAttribute('aria-label');
