@@ -91,15 +91,27 @@ function insertNoteBlock(anchor,block){
  const tail=document.createElement('section');tail.className=section.className;tail.dataset.noteContinuation='true';
  if(offset<paragraph.textContent.length){
   const point=textPoint(paragraph,offset),range=document.createRange();range.setStart(point.node,point.offset);range.setEnd(paragraph,paragraph.childNodes.length);
-  const remainder=paragraph.cloneNode(false);remainder.removeAttribute('id');remainder.removeAttribute('data-text-id');remainder.append(range.extractContents());tail.append(remainder);
+  const remainder=paragraph.cloneNode(false);remainder.removeAttribute('id');remainder.removeAttribute('data-text-id');remainder.dataset.noteJoinsPrevious='true';remainder.append(range.extractContents());tail.append(remainder);
  }
  while(paragraph.nextSibling)tail.append(paragraph.nextSibling);
  section.after(block);if(tail.textContent.trim())block.after(tail);
 }
 function makeNoteBlock(record){
  const block=document.createElement('section');block.className='user-note-section';block.id=record.id;block.dataset.readingMode=recap?'summary':'original';block.setAttribute('aria-label','Моя заметка');
- block.innerHTML='<div class="note-card"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку">'+noteIcon('pen')+'</button></div>';
- block.querySelector('.note-copy').textContent=record.text;block.querySelector('.note-edit').onclick=()=>openNote(record);record.block=block;return block;
+ block.innerHTML='<div class="note-card"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку">'+noteIcon('pen')+'</button><button class="note-action note-delete" aria-label="Удалить заметку">'+noteIcon('trash')+'</button></div>';
+ block.querySelector('.note-copy').textContent=record.text;block.querySelector('.note-edit').onclick=()=>openNote(record);block.querySelector('.note-delete').onclick=()=>deleteReaderNote(record);record.block=block;return block;
+}
+function deleteReaderNote(record){
+ const block=record.block;if(!block?.isConnected)return;
+ const previous=block.previousElementSibling,next=block.nextElementSibling,anchor=next?.querySelector('p'),zoom=phone.getBoundingClientRect().height/812,top=anchor?.getBoundingClientRect().top;
+ block.remove();if(record.id)noteRecords.delete(record.id);
+ if(previous?.matches('.reader-section')&&next?.matches('.reader-section[data-note-continuation]')){
+  const first=next.firstElementChild;
+  if(first?.dataset.noteJoinsPrevious==='true'&&previous.lastElementChild?.matches('p')){previous.lastElementChild.append(...first.childNodes);first.remove();}
+  previous.append(...next.childNodes);next.remove();
+ }
+ if(anchor?.isConnected)programScroll(sc.scrollTop+(anchor.getBoundingClientRect().top-top)/zoom);else updateProgress();
+ if(typeof refreshAudioNotes==='function')refreshAudioNotes();toast('Заметка удалена');
 }
 function saveNote({keepView=false}={}){
  const value=noteField.value.trim();if(!activeNote||!value)return;
@@ -130,3 +142,4 @@ document.addEventListener('keydown',e=>{if(!activeNote)return;if(e.key==='Escape
 const exampleNote=$('#personalNote');exampleNote.removeAttribute('contenteditable');exampleNote.removeAttribute('role');exampleNote.removeAttribute('aria-label');
 const exampleRecord={text:exampleNote.textContent,block:exampleNote.parentElement};exampleNote.classList.add('note-copy');
 exampleRecord.block.style.position='relative';const exampleEdit=document.createElement('button');exampleEdit.className='note-action note-edit';exampleEdit.setAttribute('aria-label','Редактировать заметку для себя');exampleEdit.innerHTML=noteIcon('pen');exampleEdit.onclick=()=>openNote(exampleRecord);exampleRecord.block.append(exampleEdit);
+exampleRecord.block.classList.add('editable-note-slide');const exampleDelete=document.createElement('button');exampleDelete.className='note-action note-delete';exampleDelete.setAttribute('aria-label','Удалить заметку для себя');exampleDelete.innerHTML=noteIcon('trash');exampleDelete.onclick=()=>deleteReaderNote(exampleRecord);exampleRecord.block.append(exampleDelete);

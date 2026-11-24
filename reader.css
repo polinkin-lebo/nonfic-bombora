@@ -102,3 +102,4 @@
 .audio-dragging{scroll-snap-type:none!important;scroll-behavior:auto!important;cursor:grabbing}.audio-dragging *{user-select:none!important;-webkit-user-select:none!important}
 .note-editing #audioFullscreen{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){#audioFullscreen{animation:audio-full-appear .22s ease-out}@keyframes audio-full-appear{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}}
+.note-delete{left:8px}.editable-note-slide>.eyebrow{display:block;padding:0 24px}.audio-full-page .audio-note-front>.note-edit{left:auto;right:44px}.audio-notes-empty{height:100%;min-height:332px;padding:48px 20px 24px;border-radius:16px;background:var(--soft);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:12px}.audio-notes-empty p{margin:0;font:italic 21px/29px Literata,Georgia,serif}.audio-notes-empty>span{font:14px/20px YS;color:var(--muted)}.audio-notes-empty .note-label{margin:0}

@@ -36,8 +36,8 @@ function cloneAudioBlock(entry,fullscreen){
  return clone;
 }
 function renderAudioNoteStack(container,fullscreen){
- const notes=audioNotes();audioNoteIndex%=notes.length;
- container.innerHTML='<div class="audio-note-back" aria-hidden="true"></div><div class="audio-note-front" role="button" tabindex="0" aria-label="Моя заметка '+(audioNoteIndex+1)+' из '+notes.length+'. Следующая заметка"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку в плеере"><img src="'+asset('audio-note-pen.svg')+'" alt=""></button></div>';
+ const notes=audioNotes();if(!notes.length){audioNoteIndex=0;container.innerHTML='<div class="audio-notes-empty"><div class="note-label">Мои заметки</div><p>Заметок пока нет</p><span>Создай заметку во время чтения.</span></div>';return;}audioNoteIndex%=notes.length;
+ container.innerHTML='<div class="audio-note-back" aria-hidden="true"></div><div class="audio-note-front" role="button" tabindex="0" aria-label="Моя заметка '+(audioNoteIndex+1)+' из '+notes.length+'. Следующая заметка"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку в плеере"><img src="'+asset('audio-note-pen.svg')+'" alt=""></button><button class="note-action note-delete" aria-label="Удалить заметку в плеере"><img src="'+asset('note-trash.svg')+'" alt=""></button></div>';
  const front=container.querySelector('.audio-note-front'),copy=front.querySelector('.note-copy');copy.textContent=notes[audioNoteIndex].text;
  const flip=()=>{audioNoteIndex=(audioNoteIndex+1)%audioNotes().length;refreshAudioNotes();};
  container.querySelector('.audio-note-back').onclick=flip;
@@ -47,6 +47,7 @@ function renderAudioNoteStack(container,fullscreen){
   e.stopPropagation();const original=audioNotes()[audioNoteIndex],button=e.currentTarget;
   const record={text:original.text,block:front,context:'audio',focusAfterSave:button};record.onSave=value=>{original.text=value;if(original.block)original.block.querySelector('.note-copy').textContent=value;refreshAudioNotes();record.focusAfterSave=container.querySelector('.note-edit');};openNote(record);
  };
+ front.querySelector('.note-delete').onclick=e=>{e.stopPropagation();const original=audioNotes()[audioNoteIndex],index=audioSeedNotes.indexOf(original);if(index>=0){audioSeedNotes.splice(index,1);refreshAudioNotes();toast('Заметка удалена');}else deleteReaderNote(original);};
 }
 function refreshAudioNotes(){document.querySelectorAll('.audio-note-stack').forEach(n=>renderAudioNoteStack(n,n.closest('#audioFullPages')!==null));}
 function audioPage(entry,index,fullscreen){
