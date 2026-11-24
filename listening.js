@@ -4,20 +4,26 @@ const audioImage=file=>'<img src="'+asset(file)+'" alt="" draggable="false">';
 listeningScreen.innerHTML='<div class="listening-cover-area"><div class="listening-cover-stack"><div class="listening-cover"><img src="'+asset('ariely-yandex-audio.jpg')+'" alt="Предсказуемая иррациональность. Скрытые силы, определяющие наши решения — аудиокнига" draggable="false"></div><div id="listeningRemaining">5 ч 56 мин до конца книги</div></div></div>'+
  '<div class="listening-actions"><button id="listeningSpeed" aria-label="Скорость воспроизведения">1.2x</button><button id="listeningRewind" class="listening-skip backward" aria-label="Назад на 15 секунд">'+audioImage('c51c7.svg')+'<span>15</span></button><button id="listeningPause" aria-label="Пауза">'+audioImage('6089f.svg')+'<span class="listening-play" hidden>▶</span></button><button id="listeningForward" class="listening-skip" aria-label="Вперёд на 30 секунд">'+audioImage('c51c7.svg')+'<span>30</span></button><button id="listeningTimer" class="listening-tool" aria-label="Таймер сна">'+audioImage('3eae9.svg')+'</button></div>'+
  '<button id="listeningChapter" class="listening-chapter" aria-label="Главы аудиокниги">'+audioImage('cfa10.svg')+'<span>Глава 12</span></button>'+
- '<div class="listening-progress-area"><div id="listeningProgress"><i></i><input id="listeningSeek" type="range" min="0" max="10000" value="6971" aria-label="Прогресс прослушивания главы"></div><div class="listening-times"><span id="listeningElapsed">01:01:54</span><span id="listeningLeft">-01:43</span></div></div>'+
+ '<div class="listening-progress-area"><div id="listeningProgress"><i></i><input id="listeningSeek" type="range" min="0" max="10000" value="6971" aria-label="Прогресс прослушивания"></div><div class="listening-times"><span id="listeningElapsed">01:01:54</span><span id="listeningLeft">-01:43</span></div></div>'+
  '<nav class="listening-toolbar" aria-label="Режим слушания"><button id="listeningDevice" class="listening-tool" aria-label="Устройство воспроизведения">'+audioImage('db06c.svg')+'</button><button id="returnToReading" class="primary">Читать</button><button id="listeningAi" class="listening-tool" aria-label="Настройки конспекта аудиокниги">'+audioImage('4e764.svg')+'</button></nav>';
 phone.insertBefore(listeningScreen,$('#homeIndicator'));
-let listeningMode=false,audioPosition=237,audioRate=1.2,sleepUntil=null;
-const audioChapterDuration=340,audioChapterOffset=3477,audioBookDuration=25074;
+let listeningMode=false,audioPosition=0,audioRate=1.2,sleepUntil=null;
+const audioBookDuration=39033;
+// Summary length is an estimate at 160 words/minute; the full-book duration comes from Yandex Books.
+const summaryWords=FEED.filter(s=>s.name.startsWith('Чтение')).flatMap(s=>s.children).map(p=>p.characters||'').join(' ').trim().split(/\s+/).length;
+const audioSummaryDuration=Math.ceil(summaryWords/160*60/15)*15;
+const activeAudioDuration=()=>recap?audioSummaryDuration:audioBookDuration;
+const switchReadingRecap=switchRecap;
+switchRecap=function(on,options={}){const fraction=audioPosition/activeAudioDuration(),previous=recap;switchReadingRecap(on,options);if(previous!==recap){audioPosition=fraction*activeAudioDuration();updateListening();}};
 let savedCollapseHandler,savedMoreHandler,savedHeaderIcons;
 const timeString=(seconds,hours=false)=>{const n=Math.max(0,Math.floor(seconds)),h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;return(hours?String(h).padStart(2,'0')+':':'')+String(hours?m:Math.floor(n/60)).padStart(2,'0')+':'+String(s).padStart(2,'0');};
 function updateListening(){
- const fraction=audioPosition/audioChapterDuration;
+ const fraction=audioPosition/activeAudioDuration();
  $('#listeningProgress').style.setProperty('--audio-progress',(fraction*100)+'%');$('#listeningSeek').value=Math.round(fraction*10000);
- $('#listeningElapsed').textContent=timeString(audioChapterOffset+audioPosition,true);$('#listeningLeft').textContent='-'+timeString(Math.ceil(audioChapterDuration-audioPosition));
- const minutes=Math.max(0,Math.ceil((audioBookDuration-audioChapterOffset-audioPosition)/60));$('#listeningRemaining').textContent=Math.floor(minutes/60)+' ч '+minutes%60+' мин до конца книги';
+ $('#listeningElapsed').textContent=timeString(audioPosition,!recap);$('#listeningLeft').textContent='-'+timeString(Math.ceil(activeAudioDuration()-audioPosition),!recap);
+ const minutes=Math.max(0,Math.ceil((activeAudioDuration()-audioPosition)/60));$('#listeningRemaining').textContent=recap?'≈ '+minutes+' мин до конца конспекта':Math.floor(minutes/60)+' ч '+minutes%60+' мин до конца книги';
  $('#listeningSpeed').textContent=audioRate+'x';$('#listeningPause').setAttribute('aria-label',playing?'Пауза':'Воспроизвести');$('#listeningPause img').hidden=!playing;$('.listening-play').hidden=playing;
- $('#listeningRewind').disabled=audioPosition<=0;$('#listeningForward').disabled=audioPosition>=audioChapterDuration;
+ $('#listeningRewind').disabled=audioPosition<=0;$('#listeningForward').disabled=audioPosition>=activeAudioDuration();
 }
 function openListening(){
  if(listeningMode)return;
@@ -34,11 +40,11 @@ function returnToReading(){
 }
 $('#listen').onclick=openListening;$('#returnToReading').onclick=returnToReading;
 $('#listeningPause').onclick=()=>{playing=!playing;updateListening();};
-function seekListening(seconds){audioPosition=Math.max(0,Math.min(audioChapterDuration,seconds));if(audioPosition===audioChapterDuration)playing=false;updateListening();}
-$('#listeningSeek').oninput=e=>seekListening(Number(e.target.value)/10000*audioChapterDuration);$('#listeningRewind').onclick=()=>seekListening(audioPosition-15);$('#listeningForward').onclick=()=>seekListening(audioPosition+30);
+function seekListening(seconds){audioPosition=Math.max(0,Math.min(activeAudioDuration(),seconds));if(audioPosition===activeAudioDuration())playing=false;updateListening();}
+$('#listeningSeek').oninput=e=>seekListening(Number(e.target.value)/10000*activeAudioDuration());$('#listeningRewind').onclick=()=>seekListening(audioPosition-15);$('#listeningForward').onclick=()=>seekListening(audioPosition+30);
 function listeningSpeed(){sheet('<h2>Скорость воспроизведения</h2><div class="listening-options">'+[.75,1,1.2,1.5,2].map(rate=>'<button class="chapter-item" data-audio-rate="'+rate+'" aria-pressed="'+(rate===audioRate)+'">'+rate+'x</button>').join('')+'</div>');document.querySelectorAll('[data-audio-rate]').forEach(b=>b.onclick=()=>{audioRate=Number(b.dataset.audioRate);updateListening();closeSheet();});}
 $('#listeningSpeed').onclick=listeningSpeed;
-function listeningTimer(){sheet('<h2>Таймер сна</h2>'+[[0,'Выключен'],[5,'5 минут'],[15,'15 минут'],[30,'30 минут'],[60,'1 час']].map(([minutes,label])=>'<button class="chapter-item" data-sleep-minutes="'+minutes+'">'+label+'</button>').join('')+'<button class="chapter-item" id="sleepChapterEnd">До конца главы</button>');document.querySelectorAll('[data-sleep-minutes]').forEach(b=>b.onclick=()=>{const minutes=Number(b.dataset.sleepMinutes);sleepUntil=minutes?Date.now()+minutes*60000:null;closeSheet();toast(minutes?'Таймер: '+minutes+' мин':'Таймер выключен');});$('#sleepChapterEnd').onclick=()=>{sleepUntil=Date.now()+(audioChapterDuration-audioPosition)/audioRate*1000;closeSheet();toast('Таймер: до конца главы');};}
+function listeningTimer(){sheet('<h2>Таймер сна</h2>'+[[0,'Выключен'],[5,'5 минут'],[15,'15 минут'],[30,'30 минут'],[60,'1 час']].map(([minutes,label])=>'<button class="chapter-item" data-sleep-minutes="'+minutes+'">'+label+'</button>').join('')+'<button class="chapter-item" id="sleepChapterEnd">До конца главы</button>');document.querySelectorAll('[data-sleep-minutes]').forEach(b=>b.onclick=()=>{const minutes=Number(b.dataset.sleepMinutes);sleepUntil=minutes?Date.now()+minutes*60000:null;closeSheet();toast(minutes?'Таймер: '+minutes+' мин':'Таймер выключен');});$('#sleepChapterEnd').onclick=()=>{sleepUntil=Date.now()+(activeAudioDuration()-audioPosition)/audioRate*1000;closeSheet();toast('Таймер: до конца главы');};}
 $('#listeningTimer').onclick=listeningTimer;
 function listeningChapters(){sheet('<h2>Главы аудиокниги</h2><p>Глава 12</p><button class="chapter-item" id="listeningChapterStart">К началу главы</button>');$('#listeningChapterStart').onclick=()=>{seekListening(0);closeSheet();};}
 $('#listeningChapter').onclick=listeningChapters;
