@@ -5,7 +5,7 @@ function makeCarousel(el,label){
  let gesture=null,lastDrag=0;
  el.addEventListener('pointerdown',e=>{
   if(e.pointerType==='mouse'&&e.button!==0)return;
-  if(e.target.closest('input,textarea,button,a,[contenteditable]'))return;
+  if(e.pointerType==='mouse'&&e.target.closest('input,textarea,[contenteditable]'))return;
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:el.scrollLeft,moved:false,zoom:el.getBoundingClientRect().width/el.offsetWidth};
  });
  el.addEventListener('pointermove',e=>{
