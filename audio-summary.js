@@ -69,23 +69,52 @@ function buildAudioDeck(){
  attachAudioPaging(audioDeck,false);
 }
 function attachAudioPaging(view,fullscreen){
- let gesture=null,lastDrag=0;
+ let gesture=null,lastDrag=0,wheelTimer=null,settleTimer=null,wheelStart=null;
  const step=()=>fullscreen?375:312;
- const setIndex=index=>{index=Math.max(0,Math.min(audioDeckEntries.length-1,index));view.scrollTo({left:index*step(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});audioDeckIndex=index;};
- view.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.target.closest('textarea,input,[contenteditable]'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,zoom:phone.getBoundingClientRect().height/812,moved:false};});
+ const clearSettling=()=>{clearTimeout(settleTimer);view.classList.remove('audio-settling');};
+ const setIndex=index=>{
+  index=Math.max(0,Math.min(audioDeckEntries.length-1,index));audioDeckIndex=index;
+  clearSettling();view.classList.add('audio-settling');
+  view.scrollTo({left:index*step(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+  settleTimer=setTimeout(clearSettling,450);
+ };
+ const targetAfterMove=(start,left)=>{const distance=left-start,nearest=Math.round(left/step()),initial=Math.round(start/step());return Math.abs(distance)>=48&&nearest===initial?initial+Math.sign(distance):nearest;};
+ // Touch uses native overflow scrolling. Custom pointer capture is only for mouse/pen dragging.
+ view.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'){clearTimeout(wheelTimer);wheelStart=null;clearSettling();view.classList.remove('audio-wheeling');return;}
+  if(e.button!==0||e.target.closest('textarea,input,[contenteditable]'))return;
+  clearTimeout(wheelTimer);wheelStart=null;clearSettling();e.preventDefault();
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,zoom:phone.getBoundingClientRect().height/812,moved:false};
+ });
  view.addEventListener('pointermove',e=>{
   if(!gesture||e.pointerId!==gesture.id)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
   if(!gesture.moved&&Math.abs(dy)>16&&Math.abs(dy)>Math.abs(dx)){gesture=null;return;}
-  if(!gesture.moved&&Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)*1.6){gesture.moved=true;view.classList.add('audio-dragging');view.setPointerCapture(e.pointerId);}
+  if(!gesture.moved&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.6){gesture.moved=true;view.classList.add('audio-dragging');view.setPointerCapture(e.pointerId);}
   if(gesture.moved){e.preventDefault();view.scrollLeft=gesture.left-dx/gesture.zoom;}
  });
- const finish=()=>{if(gesture?.moved){lastDrag=Date.now();view.classList.remove('audio-dragging');setIndex(Math.round(view.scrollLeft/step()));}gesture=null;};
+ const finish=()=>{
+  const current=gesture;gesture=null;if(!current?.moved)return;
+  const target=targetAfterMove(current.left,view.scrollLeft);lastDrag=Date.now();
+  // Disable snapping through the settling animation, so it cannot undo the drag before scrollTo.
+  view.classList.add('audio-settling');view.classList.remove('audio-dragging');setIndex(target);
+ };
  for(const event of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(event,finish);
- view.addEventListener('click',e=>{if(Date.now()-lastDrag<250){e.preventDefault();e.stopImmediatePropagation();}},true);
+ view.addEventListener('dragstart',e=>e.preventDefault());
+ view.addEventListener('click',e=>{if(Date.now()-lastDrag<300){e.preventDefault();e.stopImmediatePropagation();}},true);
  view.addEventListener('scroll',()=>{audioDeckIndex=Math.round(view.scrollLeft/step());},{passive:true});
- view.addEventListener('keydown',e=>{if(e.target!==view)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setIndex(audioDeckIndex+(e.key==='ArrowRight'?1:-1));}});
- view.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.6&&Math.abs(e.deltaX)>3){e.preventDefault();view.scrollLeft+=e.deltaX*.7;}},{passive:false});
+ view.addEventListener('keydown',e=>{if(!e.target.matches('article')&&e.target!==view)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setIndex(Math.round(view.scrollLeft/step())+(e.key==='ArrowRight'?1:-1));}});
+ view.addEventListener('wheel',e=>{
+  if(e.ctrlKey)return;
+  const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey;
+  if(fullscreen&&!horizontal)return;
+  let delta=horizontal?(e.shiftKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX):e.deltaY;
+  if(!delta)return;if(e.deltaMode===1)delta*=16;else if(e.deltaMode===2)delta*=step();
+  e.preventDefault();if(wheelStart===null)wheelStart=view.scrollLeft;
+  clearSettling();view.classList.add('audio-wheeling');view.scrollLeft+=delta*.7;
+  clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{const start=wheelStart;wheelStart=null;const target=targetAfterMove(start,view.scrollLeft);view.classList.add('audio-settling');view.classList.remove('audio-wheeling');setIndex(target);},140);
+ },{passive:false});
 }
+
 attachAudioPaging(audioFullPages,true);
 function openAudioFullscreen(index){
  if(!recap||!listeningMode)return;audioDeckIndex=index;audioFullFocus=document.activeElement;

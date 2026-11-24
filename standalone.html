@@ -72,7 +72,7 @@
 .note-keyboard-tools{position:absolute;left:31px;right:31px;top:235px;display:flex;align-items:start;justify-content:space-between}.note-keyboard-tools button{padding:0;width:27px;height:27px}.note-keyboard-tools button img{display:block;width:27px;height:27px}.note-keyboard-tools>span,.note-keyboard-tools>span img{display:block;width:19px;height:28px}.note-keyboard-indicator{position:absolute;left:120.5px;bottom:8px;width:134px;height:5px;border-radius:100px;background:#22201f}
 @media(prefers-reduced-motion:no-preference){#noteComposer{animation:note-appear .22s ease-out}#noteKeyboard{animation:keyboard-appear .22s ease-out}@keyframes note-appear{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@keyframes keyboard-appear{from{transform:translateY(100%)}to{transform:none}}}
 /* Audio summary cards, note stack and fullscreen paging: 4711:12177 / 12428 / 12460. */
-#audioSummaryDeck{display:flex;gap:12px;width:375px;height:371px;flex:none;padding:11px 55px 28px 20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-left:20px;overscroll-behavior-x:contain;touch-action:pan-y;outline:none}
+#audioSummaryDeck{display:flex;gap:12px;width:375px;height:371px;flex:none;padding:11px 55px 28px 20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-left:20px;overscroll-behavior-x:contain;touch-action:pan-x pan-y;outline:none}
 #audioSummaryDeck::-webkit-scrollbar,#audioFullPages::-webkit-scrollbar,.audio-full-page::-webkit-scrollbar{display:none}
 .summary-audio .listening-cover-area{padding:0;align-items:flex-start}
 .audio-summary-card{position:relative;flex:0 0 300px;width:300px;height:332px;overflow:hidden;border-radius:16px;scroll-snap-align:start;outline:none}
@@ -94,7 +94,7 @@
 .audio-note-front .note-copy{pointer-events:none}.audio-note-front .note-label{margin-left:24px;margin-right:24px}
 #audioFullscreen{position:absolute;inset:0;z-index:25;background:var(--bg);color:var(--ink)}
 .audio-full-status{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 27px;font:500 15px/18px Arial,sans-serif;color:#2d2d2d}.audio-full-status img{width:67px;height:11.5px}
-#audioFullPages{position:absolute;left:0;right:0;top:52px;bottom:36px;display:flex;gap:32px;padding:0 16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:16px;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-y;outline:none}
+#audioFullPages{position:absolute;left:0;right:0;top:52px;bottom:36px;display:flex;gap:32px;padding:0 16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:16px;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;outline:none}
 .audio-full-page{flex:0 0 343px;width:343px;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scrollbar-width:none;border-radius:16px;background:var(--soft);outline:none;overscroll-behavior-y:contain}
 .audio-full-page .audio-card-content{height:auto;min-height:100%;overflow:visible}.audio-full-page .audio-card-content>.card{min-height:724px;padding:48px 20px 24px;background:transparent;justify-content:flex-start}
 .audio-full-page .audio-note-stack{height:100%;min-height:724px;background:transparent}.audio-full-page .audio-note-back{display:none}.audio-full-page .audio-note-front{position:relative;inset:auto;min-height:724px;height:auto;padding:48px 20px 24px;background:transparent;overflow:visible}.audio-full-page .audio-note-front>.note-edit{top:8px;left:8px;right:auto}
@@ -104,6 +104,8 @@
 .note-editing #audioFullscreen{visibility:hidden}
 @media(prefers-reduced-motion:no-preference){#audioFullscreen{animation:audio-full-appear .22s ease-out}@keyframes audio-full-appear{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}}
 .note-delete{left:8px}.editable-note-slide>.eyebrow{display:block;padding:0 24px}.audio-full-page .audio-note-front>.note-edit{left:auto;right:44px}.audio-notes-empty{height:100%;min-height:332px;padding:48px 20px 24px;border-radius:16px;background:var(--soft);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:12px}.audio-notes-empty p{margin:0;font:italic 21px/29px Literata,Georgia,serif}.audio-notes-empty>span{font:14px/20px YS;color:var(--muted)}.audio-notes-empty .note-label{margin:0}
+
+.audio-wheeling,.audio-settling{scroll-snap-type:none!important}.audio-summary-card{user-select:none;-webkit-user-select:none}#audioSummaryDeck,#audioFullPages{-webkit-overflow-scrolling:touch}
 </style>
 <main id="shell"><div id="phone" class="initial-state">
 <div id="scroll" tabindex="0" aria-label="Текст книги"><article id="feed"></article><article id="original" hidden></article></div>
@@ -565,23 +567,52 @@ function buildAudioDeck(){
  attachAudioPaging(audioDeck,false);
 }
 function attachAudioPaging(view,fullscreen){
- let gesture=null,lastDrag=0;
+ let gesture=null,lastDrag=0,wheelTimer=null,settleTimer=null,wheelStart=null;
  const step=()=>fullscreen?375:312;
- const setIndex=index=>{index=Math.max(0,Math.min(audioDeckEntries.length-1,index));view.scrollTo({left:index*step(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});audioDeckIndex=index;};
- view.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.target.closest('textarea,input,[contenteditable]'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,zoom:phone.getBoundingClientRect().height/812,moved:false};});
+ const clearSettling=()=>{clearTimeout(settleTimer);view.classList.remove('audio-settling');};
+ const setIndex=index=>{
+  index=Math.max(0,Math.min(audioDeckEntries.length-1,index));audioDeckIndex=index;
+  clearSettling();view.classList.add('audio-settling');
+  view.scrollTo({left:index*step(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+  settleTimer=setTimeout(clearSettling,450);
+ };
+ const targetAfterMove=(start,left)=>{const distance=left-start,nearest=Math.round(left/step()),initial=Math.round(start/step());return Math.abs(distance)>=48&&nearest===initial?initial+Math.sign(distance):nearest;};
+ // Touch uses native overflow scrolling. Custom pointer capture is only for mouse/pen dragging.
+ view.addEventListener('pointerdown',e=>{
+  if(e.pointerType==='touch'){clearTimeout(wheelTimer);wheelStart=null;clearSettling();view.classList.remove('audio-wheeling');return;}
+  if(e.button!==0||e.target.closest('textarea,input,[contenteditable]'))return;
+  clearTimeout(wheelTimer);wheelStart=null;clearSettling();e.preventDefault();
+  gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,zoom:phone.getBoundingClientRect().height/812,moved:false};
+ });
  view.addEventListener('pointermove',e=>{
   if(!gesture||e.pointerId!==gesture.id)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
   if(!gesture.moved&&Math.abs(dy)>16&&Math.abs(dy)>Math.abs(dx)){gesture=null;return;}
-  if(!gesture.moved&&Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)*1.6){gesture.moved=true;view.classList.add('audio-dragging');view.setPointerCapture(e.pointerId);}
+  if(!gesture.moved&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.6){gesture.moved=true;view.classList.add('audio-dragging');view.setPointerCapture(e.pointerId);}
   if(gesture.moved){e.preventDefault();view.scrollLeft=gesture.left-dx/gesture.zoom;}
  });
- const finish=()=>{if(gesture?.moved){lastDrag=Date.now();view.classList.remove('audio-dragging');setIndex(Math.round(view.scrollLeft/step()));}gesture=null;};
+ const finish=()=>{
+  const current=gesture;gesture=null;if(!current?.moved)return;
+  const target=targetAfterMove(current.left,view.scrollLeft);lastDrag=Date.now();
+  // Disable snapping through the settling animation, so it cannot undo the drag before scrollTo.
+  view.classList.add('audio-settling');view.classList.remove('audio-dragging');setIndex(target);
+ };
  for(const event of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(event,finish);
- view.addEventListener('click',e=>{if(Date.now()-lastDrag<250){e.preventDefault();e.stopImmediatePropagation();}},true);
+ view.addEventListener('dragstart',e=>e.preventDefault());
+ view.addEventListener('click',e=>{if(Date.now()-lastDrag<300){e.preventDefault();e.stopImmediatePropagation();}},true);
  view.addEventListener('scroll',()=>{audioDeckIndex=Math.round(view.scrollLeft/step());},{passive:true});
- view.addEventListener('keydown',e=>{if(e.target!==view)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setIndex(audioDeckIndex+(e.key==='ArrowRight'?1:-1));}});
- view.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.6&&Math.abs(e.deltaX)>3){e.preventDefault();view.scrollLeft+=e.deltaX*.7;}},{passive:false});
+ view.addEventListener('keydown',e=>{if(!e.target.matches('article')&&e.target!==view)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setIndex(Math.round(view.scrollLeft/step())+(e.key==='ArrowRight'?1:-1));}});
+ view.addEventListener('wheel',e=>{
+  if(e.ctrlKey)return;
+  const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey;
+  if(fullscreen&&!horizontal)return;
+  let delta=horizontal?(e.shiftKey&&Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY:e.deltaX):e.deltaY;
+  if(!delta)return;if(e.deltaMode===1)delta*=16;else if(e.deltaMode===2)delta*=step();
+  e.preventDefault();if(wheelStart===null)wheelStart=view.scrollLeft;
+  clearSettling();view.classList.add('audio-wheeling');view.scrollLeft+=delta*.7;
+  clearTimeout(wheelTimer);wheelTimer=setTimeout(()=>{const start=wheelStart;wheelStart=null;const target=targetAfterMove(start,view.scrollLeft);view.classList.add('audio-settling');view.classList.remove('audio-wheeling');setIndex(target);},140);
+ },{passive:false});
 }
+
 attachAudioPaging(audioFullPages,true);
 function openAudioFullscreen(index){
  if(!recap||!listeningMode)return;audioDeckIndex=index;audioFullFocus=document.activeElement;
