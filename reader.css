@@ -105,3 +105,12 @@
 .note-delete{left:8px}.editable-note-slide>.eyebrow{display:block;padding:0 24px}.audio-full-page .audio-note-front>.note-edit{left:auto;right:44px}.audio-notes-empty{height:100%;min-height:332px;padding:48px 20px 24px;border-radius:16px;background:var(--soft);text-align:center;display:flex;flex-direction:column;justify-content:center;gap:12px}.audio-notes-empty p{margin:0;font:italic 21px/29px Literata,Georgia,serif}.audio-notes-empty>span{font:14px/20px YS;color:var(--muted)}.audio-notes-empty .note-label{margin:0}
 
 .audio-wheeling,.audio-settling{scroll-snap-type:none!important}.audio-summary-card{user-select:none;-webkit-user-select:none}#audioSummaryDeck,#audioFullPages{-webkit-overflow-scrolling:touch}
+/* Compact previews fade into the card surface and have an explicit fullscreen action. */
+.audio-summary-card>.audio-card-content{height:300px;background:var(--soft)}
+.audio-summary-card>.audio-card-content>.card{background:transparent}
+.audio-summary-card[data-kind=notes]>.audio-card-content{background:var(--bg)}
+.audio-summary-card .audio-note-back,.audio-summary-card .audio-note-front{height:267px}
+.audio-summary-card.preview-clipped:not([data-kind=notes])>.audio-card-content>.card{-webkit-mask-image:linear-gradient(to bottom,#000 0px,#000 196px,transparent 282px);mask-image:linear-gradient(to bottom,#000 0px,#000 196px,transparent 282px)}
+.audio-summary-card.preview-clipped[data-kind=notes] .note-copy{-webkit-mask-image:linear-gradient(to bottom,#000 0px,#000 120px,transparent 198px);mask-image:linear-gradient(to bottom,#000 0px,#000 120px,transparent 198px)}
+.audio-preview-open{position:absolute;bottom:0;left:0;width:100%;height:28px;padding:4px 12px;color:var(--ink);font:500 12px/16px YS,sans-serif;letter-spacing:.14px;text-align:center;border-radius:100px}
+.audio-preview-open:hover,.audio-preview-open:focus-visible{background:var(--soft)}

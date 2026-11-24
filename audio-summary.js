@@ -49,12 +49,21 @@ function renderAudioNoteStack(container,fullscreen){
  };
  front.querySelector('.note-delete').onclick=e=>{e.stopPropagation();const original=audioNotes()[audioNoteIndex],index=audioSeedNotes.indexOf(original);if(index>=0){audioSeedNotes.splice(index,1);refreshAudioNotes();toast('Заметка удалена');}else deleteReaderNote(original);};
 }
-function refreshAudioNotes(){document.querySelectorAll('.audio-note-stack').forEach(n=>renderAudioNoteStack(n,n.closest('#audioFullPages')!==null));}
+function refreshAudioPreviews(){
+ audioDeck.querySelectorAll('.audio-summary-card').forEach(page=>{
+  const content=page.querySelector('.audio-card-content'),body=page.dataset.kind==='notes'?page.querySelector('.audio-note-front'):content.firstElementChild;
+  page.classList.toggle('preview-clipped',!!body&&(page.dataset.kind==='notes'?body.scrollHeight>body.clientHeight+2:body.scrollHeight>content.clientHeight+2));
+ });
+}
+function refreshAudioNotes(){document.querySelectorAll('.audio-note-stack').forEach(n=>renderAudioNoteStack(n,n.closest('#audioFullPages')!==null));requestAnimationFrame(refreshAudioPreviews);}
 function audioPage(entry,index,fullscreen){
  const page=document.createElement('article');page.className=fullscreen?'audio-full-page':'audio-summary-card';page.dataset.audioCard=index;page.dataset.kind=entry.kind;page.setAttribute('aria-label',entry.label);
  const content=document.createElement('div');content.className='audio-card-content';page.append(content);
  if(entry.kind==='notes'){content.classList.add('audio-note-stack');renderAudioNoteStack(content,fullscreen);}
  else {page.tabIndex=0;page.setAttribute('aria-haspopup','dialog');content.append(cloneAudioBlock(entry,fullscreen));if(!fullscreen){page.addEventListener('click',e=>{if(e.target.closest('button,a,input,textarea'))return;openAudioFullscreen(index);});page.addEventListener('keydown',e=>{if(e.target===page&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openAudioFullscreen(index);}});}}
+ if(!fullscreen){const expand=document.createElement('button');expand.className='audio-preview-open';expand.textContent='Развернуть';expand.setAttribute('aria-label','Развернуть: '+entry.label);expand.onclick=e=>{e.stopPropagation();openAudioFullscreen(index);};page.append(expand);
+  page.addEventListener('click',e=>{const control=e.target.closest('button,a');if(entry.kind==='notes'||!page.classList.contains('preview-clipped')||!control||control===expand)return;const zoom=phone.getBoundingClientRect().height/812;if(control.getBoundingClientRect().bottom>content.getBoundingClientRect().top+196*zoom){e.preventDefault();e.stopImmediatePropagation();openAudioFullscreen(index);}},true);
+ }
  return page;
 }
 function buildAudioDeck(){
@@ -66,6 +75,7 @@ function buildAudioDeck(){
  document.querySelectorAll('#s-4698\\:7248 .memo').forEach(source=>audioDeckEntries.push({source,label:source.querySelector('h3').textContent,kind:'memo'}));
  add('4698:7277','Три главные мысли','takeaways');audioDeckEntries.push({source:document.getElementById('s-4698:7290'),label:'Сохранить главу в Конспект',kind:'save'});
  audioDeckEntries.forEach((entry,i)=>audioDeck.append(audioPage(entry,i,false)));
+ const previews=new ResizeObserver(refreshAudioPreviews);audioDeck.querySelectorAll('.audio-card-content>.card').forEach(card=>previews.observe(card));document.fonts.ready.then(refreshAudioPreviews);requestAnimationFrame(refreshAudioPreviews);
  attachAudioPaging(audioDeck,false);
 }
 function attachAudioPaging(view,fullscreen){
