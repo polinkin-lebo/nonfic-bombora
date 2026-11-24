@@ -24,9 +24,9 @@ document.querySelector('[data-body="7271"]').innerHTML='<p><strong>Социал�
 let recap=true,controls=false,initial=true,lock=0,lastScroll=0,density=100,direction=1,fontSize=21,playing=false,paused=false,summaryPosition=null,originalPosition=0,bookmark=null,noteSaved=false;
 function programScroll(y){lock=Date.now()+350;sc.scrollTop=Math.max(0,y);lastScroll=sc.scrollTop;updateProgress();}
 function showControls(show){
- const previousInset=parseFloat(getComputedStyle($('#feed')).paddingTop),nextInset=show?188:112,delta=nextInset-previousInset,positionBefore=sc.scrollTop;
- initial=false;controls=show;phone.classList.remove('initial-state');phone.classList.toggle('hidden-controls',!show);
- if(delta){phone.style.setProperty('--reading-inset',nextInset+'px');if(summaryPosition!==null&&summaryPosition>0)summaryPosition=Math.max(0,summaryPosition+delta);if(originalPosition>0)originalPosition=Math.max(0,originalPosition+delta);programScroll(show&&positionBefore<76?0:Math.max(0,positionBefore+delta));}
+ const previousInset=parseFloat(getComputedStyle($('#feed')).paddingTop),nextInset=show?160:0,delta=nextInset-previousInset,positionBefore=sc.scrollTop;
+ initial=false;controls=show;phone.classList.remove('initial-state');phone.classList.toggle('hidden-controls',!show);$('#status').setAttribute('aria-hidden',String(!show));
+ if(delta){phone.style.setProperty('--reading-inset',nextInset+'px');if(summaryPosition!==null&&summaryPosition>0)summaryPosition=Math.max(0,summaryPosition+delta);if(originalPosition>0)originalPosition=Math.max(0,originalPosition+delta);programScroll(show&&positionBefore<Math.max(0,delta)?0:Math.max(0,positionBefore+delta));}
  updateAudio();
 }
 function applyDensity(){document.querySelectorAll('#feed>section').forEach((el,i)=>{const n=FEED[i];el.hidden=!n.name.startsWith('Чтение /')&&density<[20,30,40,50,60,70,80,90,100][Math.max(0,FEED.slice(0,i+1).filter(n=>!n.name.startsWith('Чтение /')).length-1)];});document.querySelectorAll('.original-insert').forEach(el=>el.hidden=density<Number(el.dataset.level));}
