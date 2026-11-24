@@ -49,3 +49,24 @@
 .switch[aria-checked=true]:after{content:none}
 #summaryBadge{background:rgba(250,244,225,.9);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);border:1px solid rgba(250,244,225,.75);box-shadow:inset 0 1px 1px rgba(255,255,255,.5),0 2px 8px rgba(90,57,30,.14)}
 .card .primary,.save-chapter>.primary{color:var(--bg)}
+/* Note composer and in-flow cards: Figma 4711:12176. */
+.user-note-section{padding:16px;background:var(--bg);overflow-anchor:none}
+.note-card{position:relative;width:100%;padding:16px;background:var(--soft);border-radius:16px;text-align:left}
+.note-label{font:500 11px/15px YS,sans-serif;letter-spacing:1px;text-transform:uppercase;text-align:center;color:var(--muted);margin:0 24px 12px}
+.note-copy{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:italic 400 21px/29px Literata,Georgia,serif;font-optical-sizing:none}
+.note-action{position:absolute;top:8px;width:28px;height:28px;padding:6px;border-radius:1000px;background:var(--soft);display:grid;place-items:center}
+.note-action img{display:block;width:16px;height:16px;pointer-events:none}
+.note-cancel{left:8px}.note-confirm,.note-edit{right:8px}.note-confirm{background:var(--ink)}.note-confirm:disabled{cursor:default}
+#noteWorkspace{position:absolute;inset:0;z-index:30;pointer-events:none}
+#noteComposer{position:absolute;left:0;bottom:290px;width:375px;padding:16px;background:var(--bg);pointer-events:auto}
+#noteText{display:block;width:100%;min-height:29px;max-height:145px;padding:0;border:0;outline:0;resize:none;background:transparent;color:var(--ink);caret-color:var(--ink);font:italic 400 21px/29px Literata,Georgia,serif;font-optical-sizing:none;overflow-y:auto;overflow-wrap:anywhere;scrollbar-width:none}
+#noteText::placeholder{color:var(--ink);opacity:.2}#noteText::-webkit-scrollbar{display:none}
+.note-editing #scroll{overflow-y:hidden}.note-editing #header,.note-editing #status{opacity:1;transform:none}.note-editing .recap-row{display:flex}
+.note-editing #footer,.note-editing #audioDock,.note-editing #summaryBadge,.note-editing #homeIndicator{visibility:hidden!important;pointer-events:none!important}
+#noteKeyboard{position:absolute;left:0;bottom:0;width:375px;height:290px;background:#d1d3d9;backdrop-filter:blur(54.366px);-webkit-backdrop-filter:blur(54.366px);font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;user-select:none;touch-action:manipulation;pointer-events:auto;padding:8px 3px 0;color:#22201f}
+.note-key-row{display:flex;gap:5px;height:42px;margin:0 0 12px}
+.note-key{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:42px;padding:0;border-radius:4.6px;background:white;box-shadow:0 1px 0 #0000004d;color:#22201f;font:400 22px/28px -apple-system,BlinkMacSystemFont,Arial,sans-serif;letter-spacing:.35px}
+.note-row-1{padding:0 5px}.note-row-2{gap:4px}.note-key.note-icon-key{flex:0 0 42px;box-shadow:none;background:transparent;position:relative;overflow:visible}.note-icon-key img{width:42px;height:43px;position:absolute;top:0;left:0}.note-icon-key[aria-pressed=true]{filter:brightness(1.1)}
+.note-bottom-row{position:absolute;left:3px;right:3px;top:170px;margin:0;gap:6px}.note-bottom-row .note-layout,.note-bottom-row .note-return{flex:0 0 91px;font-size:16px;line-height:21px;letter-spacing:-.32px}.note-bottom-row .note-space{font-size:22px}
+.note-keyboard-tools{position:absolute;left:31px;right:31px;top:235px;display:flex;align-items:start;justify-content:space-between}.note-keyboard-tools button{padding:0;width:27px;height:27px}.note-keyboard-tools button img{display:block;width:27px;height:27px}.note-keyboard-tools>span,.note-keyboard-tools>span img{display:block;width:19px;height:28px}.note-keyboard-indicator{position:absolute;left:120.5px;bottom:8px;width:134px;height:5px;border-radius:100px;background:#22201f}
+@media(prefers-reduced-motion:no-preference){#noteComposer{animation:note-appear .22s ease-out}#noteKeyboard{animation:keyboard-appear .22s ease-out}@keyframes note-appear{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@keyframes keyboard-appear{from{transform:translateY(100%)}to{transform:none}}}
