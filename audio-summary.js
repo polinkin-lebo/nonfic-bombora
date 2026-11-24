@@ -1,0 +1,106 @@
+'use strict';
+// The audio deck shares interactive state with the reading feed, not a second copy of the data.
+const audioDeck=document.createElement('div');audioDeck.id='audioSummaryDeck';audioDeck.hidden=true;audioDeck.setAttribute('role','region');audioDeck.setAttribute('aria-label','Интерактивные блоки конспекта');audioDeck.tabIndex=0;
+$('.listening-cover-area').append(audioDeck);
+const audioFullscreen=document.createElement('section');audioFullscreen.id='audioFullscreen';audioFullscreen.hidden=true;audioFullscreen.setAttribute('role','dialog');audioFullscreen.setAttribute('aria-modal','true');audioFullscreen.setAttribute('aria-label','Блоки конспекта на весь экран');
+audioFullscreen.innerHTML='<div class="audio-full-status"><span>05:13</span><img src="'+asset('f3b08.svg')+'" alt="Сеть, Wi-Fi, батарея"></div><div id="audioFullPages" role="region" aria-label="Полноэкранные блоки конспекта" tabindex="0"></div><button id="audioFullClose" aria-label="Закрыть полноэкранный блок">'+audioImage('note-close.svg')+'</button><i class="audio-full-home" aria-hidden="true"></i>';
+phone.append(audioFullscreen);
+const audioFullPages=$('#audioFullPages');
+const audioDeckEntries=[];
+const audioSeedNotes=[
+ {text:'Заметил, что ищу выгодный тариф раньше, чем понимаю, нужен ли мне сам продукт. Сначала определю задачу.'},
+ {text:'Если убрать средний вариант, мой выбор останется прежним? Проверю это перед следующей покупкой.'},
+ {text:'«Больше за те же деньги» ещё не значит «лучше для меня». Ненужные возможности тоже могут отвлекать.'},
+ {text:'Перед оформлением подписки запишу два критерия: какой формат я действительно использую и сколько готов за него платить.'}
+];
+let audioDeckIndex=0,audioNoteIndex=0,audioDeckBuilt=false,audioFullFocus=null,audioFullInert=[];
+const audioSourceObservers=[];
+const audioNotes=()=>[...audioSeedNotes,...noteRecords.values()];
+function cloneAudioBlock(entry,fullscreen){
+ const source=entry.source,clone=source.cloneNode(true),originals=[source,...source.querySelectorAll('*')],copies=[clone,...clone.querySelectorAll('*')];
+ copies.forEach((copy,i)=>{
+  const original=originals[i];copy.removeAttribute('id');copy.removeAttribute('tabindex');
+  if(original.matches('button,a'))copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();original.click();if(original.matches('a[href^="#original"]'))returnToReading();});
+ });
+ clone.classList.add('card');
+ if(entry.kind==='comparison')clone.classList.add('audio-comparison');
+ if(entry.kind==='quote')clone.classList.add('audio-quote-card');
+ if(entry.kind==='memo')clone.classList.add('audio-memo-card');
+ if(entry.kind==='save')clone.classList.add('audio-save-card');
+ const sync=()=>copies.forEach((copy,i)=>{
+  const original=originals[i];for(const attr of ['aria-checked','aria-pressed','disabled']){const value=original.getAttribute(attr);if(value===null)copy.removeAttribute(attr);else copy.setAttribute(attr,value);}
+  for(const name of ['revealed','saved'])copy.classList.toggle(name,original.classList.contains(name));
+  if(original.matches('.circle-dot'))copy.style.opacity=original.style.opacity;
+ });
+ const observer=new MutationObserver(sync);observer.observe(source,{attributes:true,subtree:true,attributeFilter:['aria-checked','aria-pressed','disabled','class','style']});audioSourceObservers.push({observer,fullscreen});sync();
+ return clone;
+}
+function renderAudioNoteStack(container,fullscreen){
+ const notes=audioNotes();audioNoteIndex%=notes.length;
+ container.innerHTML='<div class="audio-note-back" aria-hidden="true"></div><div class="audio-note-front" role="button" tabindex="0" aria-label="Моя заметка '+(audioNoteIndex+1)+' из '+notes.length+'. Следующая заметка"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку в плеере"><img src="'+asset('audio-note-pen.svg')+'" alt=""></button></div>';
+ const front=container.querySelector('.audio-note-front'),copy=front.querySelector('.note-copy');copy.textContent=notes[audioNoteIndex].text;
+ const flip=()=>{audioNoteIndex=(audioNoteIndex+1)%audioNotes().length;refreshAudioNotes();};
+ container.querySelector('.audio-note-back').onclick=flip;
+ front.addEventListener('click',e=>{if(e.target.closest('button'))return;if(!fullscreen&&copy.scrollHeight>front.clientHeight-59){openAudioFullscreen(audioDeckEntries.findIndex(e=>e.kind==='notes'));return;}flip();});
+ front.addEventListener('keydown',e=>{if(e.target!==front)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
+ front.querySelector('.note-edit').onclick=e=>{
+  e.stopPropagation();const original=audioNotes()[audioNoteIndex],button=e.currentTarget;
+  const record={text:original.text,block:front,context:'audio',focusAfterSave:button};record.onSave=value=>{original.text=value;if(original.block)original.block.querySelector('.note-copy').textContent=value;refreshAudioNotes();record.focusAfterSave=container.querySelector('.note-edit');};openNote(record);
+ };
+}
+function refreshAudioNotes(){document.querySelectorAll('.audio-note-stack').forEach(n=>renderAudioNoteStack(n,n.closest('#audioFullPages')!==null));}
+function audioPage(entry,index,fullscreen){
+ const page=document.createElement('article');page.className=fullscreen?'audio-full-page':'audio-summary-card';page.dataset.audioCard=index;page.dataset.kind=entry.kind;page.setAttribute('aria-label',entry.label);
+ const content=document.createElement('div');content.className='audio-card-content';page.append(content);
+ if(entry.kind==='notes'){content.classList.add('audio-note-stack');renderAudioNoteStack(content,fullscreen);}
+ else {page.tabIndex=0;page.setAttribute('aria-haspopup','dialog');content.append(cloneAudioBlock(entry,fullscreen));if(!fullscreen){page.addEventListener('click',e=>{if(e.target.closest('button,a,input,textarea'))return;openAudioFullscreen(index);});page.addEventListener('keydown',e=>{if(e.target===page&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openAudioFullscreen(index);}});}}
+ return page;
+}
+function buildAudioDeck(){
+ if(audioDeckBuilt)return;audioDeckBuilt=true;
+ const add=(id,label,kind='block')=>audioDeckEntries.push({source:document.getElementById('s-'+id).querySelector('.card'),label,kind});
+ add('4698:7123','Что бы ты выбрал?','choice');add('4698:7135','Как меняется выбор','comparison');audioDeckEntries.push({kind:'notes',label:'Мои заметки'});
+ add('4698:7175','Одинаковый размер — разное впечатление','illusion');add('4698:7197','Автор показывает на примерах','video');add('4698:7211','Почему большой кофе так выгоден?','coffee');
+ audioDeckEntries.push({source:document.querySelector('#s-4698\\:7240 .quote-slide'),label:'Цитата автора',kind:'quote'});
+ document.querySelectorAll('#s-4698\\:7248 .memo').forEach(source=>audioDeckEntries.push({source,label:source.querySelector('h3').textContent,kind:'memo'}));
+ add('4698:7277','Три главные мысли','takeaways');audioDeckEntries.push({source:document.getElementById('s-4698:7290'),label:'Сохранить главу в Конспект',kind:'save'});
+ audioDeckEntries.forEach((entry,i)=>audioDeck.append(audioPage(entry,i,false)));
+ attachAudioPaging(audioDeck,false);
+}
+function attachAudioPaging(view,fullscreen){
+ let gesture=null,lastDrag=0;
+ const step=()=>fullscreen?375:312;
+ const setIndex=index=>{index=Math.max(0,Math.min(audioDeckEntries.length-1,index));view.scrollTo({left:index*step(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});audioDeckIndex=index;};
+ view.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.target.closest('textarea,input,[contenteditable]'))return;gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:view.scrollLeft,zoom:phone.getBoundingClientRect().height/812,moved:false};});
+ view.addEventListener('pointermove',e=>{
+  if(!gesture||e.pointerId!==gesture.id)return;const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+  if(!gesture.moved&&Math.abs(dy)>16&&Math.abs(dy)>Math.abs(dx)){gesture=null;return;}
+  if(!gesture.moved&&Math.abs(dx)>16&&Math.abs(dx)>Math.abs(dy)*1.6){gesture.moved=true;view.classList.add('audio-dragging');view.setPointerCapture(e.pointerId);}
+  if(gesture.moved){e.preventDefault();view.scrollLeft=gesture.left-dx/gesture.zoom;}
+ });
+ const finish=()=>{if(gesture?.moved){lastDrag=Date.now();view.classList.remove('audio-dragging');setIndex(Math.round(view.scrollLeft/step()));}gesture=null;};
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(event,finish);
+ view.addEventListener('click',e=>{if(Date.now()-lastDrag<250){e.preventDefault();e.stopImmediatePropagation();}},true);
+ view.addEventListener('scroll',()=>{audioDeckIndex=Math.round(view.scrollLeft/step());},{passive:true});
+ view.addEventListener('keydown',e=>{if(e.target!==view)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setIndex(audioDeckIndex+(e.key==='ArrowRight'?1:-1));}});
+ view.addEventListener('wheel',e=>{if(Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.6&&Math.abs(e.deltaX)>3){e.preventDefault();view.scrollLeft+=e.deltaX*.7;}},{passive:false});
+}
+attachAudioPaging(audioFullPages,true);
+function openAudioFullscreen(index){
+ if(!recap||!listeningMode)return;audioDeckIndex=index;audioFullFocus=document.activeElement;
+ audioFullInert=[$('#header'),$('#status'),listeningScreen].map(element=>({element,previous:element.inert}));audioFullInert.forEach(({element})=>element.inert=true);
+ audioDeckEntries.forEach((entry,i)=>audioFullPages.append(audioPage(entry,i,true)));audioFullscreen.hidden=false;phone.classList.add('audio-full-open');audioFullPages.scrollLeft=index*375;$('#audioFullClose').focus({preventScroll:true});
+}
+function closeAudioFullscreen(){
+ if(audioFullscreen.hidden)return;audioFullscreen.hidden=true;phone.classList.remove('audio-full-open');audioFullInert.forEach(({element,previous})=>element.inert=previous);
+ for(let i=audioSourceObservers.length-1;i>=0;i--)if(audioSourceObservers[i].fullscreen){audioSourceObservers[i].observer.disconnect();audioSourceObservers.splice(i,1);}
+ audioFullPages.replaceChildren();audioDeck.scrollLeft=audioDeckIndex*312;if(audioFullFocus?.isConnected)audioFullFocus.focus({preventScroll:true});
+}
+$('#audioFullClose').onclick=closeAudioFullscreen;
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!audioFullscreen.hidden&&$('#sheet').hidden){e.preventDefault();closeAudioFullscreen();}});
+const updateAudioPlayer=updateListening;
+updateListening=function(){updateAudioPlayer();listeningScreen.classList.toggle('summary-audio',recap);$('.listening-cover-stack').hidden=recap;audioDeck.hidden=!recap;if(recap&&listeningMode){buildAudioDeck();}else if(!recap)closeAudioFullscreen();};
+const leaveAudioPlayer=returnToReading;
+returnToReading=function(){closeAudioFullscreen();leaveAudioPlayer();};$('#returnToReading').onclick=returnToReading;
+
+const enterAudioPlayer=openListening;openListening=function(){enterAudioPlayer();refreshAudioNotes();};$('#listen').onclick=openListening;

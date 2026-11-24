@@ -64,7 +64,7 @@ function noteInsertionAnchor(){
  }
  return{paragraph,offset:bestOffset};
 }
-function noteViewState(){return{controls,initial,scroll:sc.scrollTop,inset:phone.style.getPropertyValue('--reading-inset'),hidden:phone.classList.contains('hidden-controls')};}
+function noteViewState(){return{controls,initial,scroll:sc.scrollTop,inset:phone.style.getPropertyValue('--reading-inset'),readingInset:parseFloat(getComputedStyle(recap?$('#feed'):$('#original')).paddingTop),hidden:phone.classList.contains('hidden-controls')};}
 function restoreNoteView(state){
  controls=state.controls;initial=state.initial;phone.classList.toggle('initial-state',initial);phone.classList.toggle('hidden-controls',state.hidden);
  if(state.inset)phone.style.setProperty('--reading-inset',state.inset);else phone.style.removeProperty('--reading-inset');
@@ -74,15 +74,16 @@ function openNote(record=null){
  if(activeNote)return;
  const anchor=record?null:noteInsertionAnchor();if(!record&&!anchor)return;
  const view=noteViewState();closeSheet();showControls(true);
- activeNote={record,anchor,view};noteField.value=record?record.text:'';noteKeyLayout='letters';noteShift=false;
+ activeNote={record,anchor,view,openedScroll:sc.scrollTop,inert:[$('#header'),$('#footer'),$('#audioDock'),$('#listening'),$('#audioFullscreen')].filter(Boolean).map(element=>({element,previous:element.inert}))};noteField.value=record?record.text:'';noteKeyLayout='letters';noteShift=false;
  noteWorkspace.setAttribute('aria-label',record?'Редактирование заметки':'Создание заметки');noteWorkspace.hidden=false;phone.classList.add('note-editing');
- for(const element of [sc,$('#header'),$('#footer'),$('#audioDock')])element.inert=true;
+ for(const {element} of activeNote.inert)element.inert=true;
  renderNoteKeyboard();resizeNoteField();noteField.focus({preventScroll:true});noteField.setSelectionRange(noteField.value.length,noteField.value.length);
 }
 function closeNote(){
  const session=activeNote;if(!session)return null;
+ if(Math.abs(sc.scrollTop-session.openedScroll)>1){const inset=parseFloat(getComputedStyle(recap?$('#feed'):$('#original')).paddingTop);session.view.scroll=Math.max(0,sc.scrollTop+session.view.readingInset-inset);if(!session.record)session.anchor=noteInsertionAnchor();}
  activeNote=null;noteField.blur();noteWorkspace.hidden=true;phone.classList.remove('note-editing');
- for(const element of [sc,$('#header'),$('#footer'),$('#audioDock')])element.inert=false;
+ for(const {element,previous} of session.inert)element.inert=previous;
  restoreNoteView(session.view);return session;
 }
 function insertNoteBlock(anchor,block){
@@ -103,14 +104,14 @@ function makeNoteBlock(record){
 function saveNote(){
  const value=noteField.value.trim();if(!activeNote||!value)return;
  const session=closeNote();let record=session.record;
- if(record){record.text=value;record.block.querySelector('.note-copy').textContent=value;}
+ if(record){record.text=value;if(record.onSave)record.onSave(value);else record.block.querySelector('.note-copy').textContent=value;}
  else {record={id:'reader-note-'+(++noteSequence),text:value,mode:recap};noteRecords.set(record.id,record);insertNoteBlock(session.anchor,makeNoteBlock(record));}
- noteSaved=true;updateProgress();
+ noteSaved=true;updateProgress();if(record.context==='audio'){record.focusAfterSave?.focus({preventScroll:true});return;}
  const zoom=phone.getBoundingClientRect().height/812,top=record.block.getBoundingClientRect().top;
  programScroll(sc.scrollTop+(top-phone.getBoundingClientRect().top)/zoom-300);
  record.block.querySelector('.note-edit').focus({preventScroll:true});
 }
-$('#noteConfirm').onclick=saveNote;$('#noteCancel').onclick=()=>{if(closeNote())$('#notes').focus({preventScroll:true});};
+$('#noteConfirm').onclick=saveNote;$('#noteCancel').onclick=()=>{const session=closeNote();if(session)(session.record?.focusAfterSave||$('#notes')).focus({preventScroll:true});};
 $('#notes').setAttribute('aria-label','Создать заметку');$('#notes').onclick=()=>openNote();
 document.addEventListener('keydown',e=>{if(!activeNote)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();$('#noteCancel').click();}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();saveNote();}},true);
 // The existing example note uses the same editor rather than a second input scenario.
