@@ -29,3 +29,6 @@
 [data-node="4698:7211"]>.card{display:flex;flex-direction:column;gap:16px}[data-node="4698:7211"] h2{margin:0}.coffee-content{display:flex;flex-direction:column;gap:14px}.coffee-scene{display:flex;flex-direction:column;align-items:center;gap:16px;margin:0;width:303px}.coffee-title{display:flex;flex-direction:column;gap:4px}.coffee-scene h3{margin:0}.coffee-caption-group{display:flex;flex-direction:column;gap:4px}.coffee-caption{margin:0}.coffee-description{margin:0!important}.thoughts{margin-top:16px}
 
 .video-info small{display:block}.bar-row{grid-template-columns:74px minmax(0,1fr) 25px}.bar-row b{font-weight:500}.coffee-title{width:271px;text-align:center}
+
+/* Header 4698:7031: Lumen label and muted toggle. */
+.recap-row{border-radius:12px;font-weight:400}.recap-label{display:flex;align-items:center;gap:12px;flex:1;min-width:0}.recap-head{width:20px;height:20px;overflow:hidden;flex:0 0 20px;position:relative}.recap-head img{display:block;position:absolute;left:50%;top:-2.5%;height:106.25%;width:106.25%;transform:translateX(-50%);object-fit:cover}.recap-row .switch[aria-checked=true]:after{background-image:url('assets/109c6.svg')}
