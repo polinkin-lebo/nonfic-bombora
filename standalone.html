@@ -150,6 +150,9 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 .original-assist-wash{position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(179.75deg,transparent .5%,var(--bg) 45.05%);opacity:0;transition:opacity .2s;pointer-events:none}#originalAssist.expanded .original-assist-wash{opacity:1}
 
 .original-density-open #audioDock{opacity:0;pointer-events:none}
+
+/* Hide the simulated system home indicator throughout the prototype. */
+#homeIndicator{display:none!important}
 </style>
 <main id="shell"><div id="phone" class="initial-state">
 <div id="scroll" tabindex="0" aria-label="Текст книги"><article id="feed"></article><article id="original" hidden></article></div>
