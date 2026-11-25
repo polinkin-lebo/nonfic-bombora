@@ -861,10 +861,7 @@ function cloneAudioBlock(entry,fullscreen){
  if(!fullscreen&&entry.kind==='illusion'){
   clone.querySelector('.circles-asset').src=asset('audio-preview-circles.svg');clone.querySelectorAll('.circle-dot').forEach(dot=>dot.remove());
  }
- if(fullscreen){
-  if(entry.kind==='memos')clone.querySelectorAll('.memo').forEach(memo=>appendAudioExample(memo,memo.querySelector('h3').textContent));
-  else appendAudioExample(clone,entry.kind==='quotes'?'Цитата автора':entry.label);
- }
+ if(fullscreen&&entry.kind!=='memos')appendAudioExample(clone,entry.kind==='quotes'?'Цитата автора':entry.label);
  clone.classList.add('card');
  if(entry.kind==='comparison')clone.classList.add('audio-comparison');
  if(entry.kind==='quote')clone.classList.add('audio-quote-card');
