@@ -124,6 +124,9 @@
 #deletionNotice.on{opacity:1}.deletion-message{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 14px/17px YS;letter-spacing:.28px}
 .deletion-countdown{position:relative;flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center}.deletion-countdown>img{position:absolute;inset:0;width:24px;height:24px}.deletion-countdown>i{position:absolute;inset:3px;border-radius:50%;background:conic-gradient(color-mix(in srgb,var(--ink) 22%,transparent) var(--timer-fill),transparent 0deg)}.deletion-countdown>b{position:relative;font:500 14px/17px YS;letter-spacing:.14px}
 #undoNoteDeletion{height:32px;flex:none;padding:0 16px;border-radius:1000px;font:500 14px/17px YS;letter-spacing:.14px}
+
+/* Note icons follow the Figma elements token in every reader/player view. */
+.note-glyph{display:block;width:16px;height:16px;background:var(--ink);-webkit-mask:var(--note-glyph) center/16px 16px no-repeat;mask:var(--note-glyph) center/16px 16px no-repeat;pointer-events:none}
 </style>
 <main id="shell"><div id="phone" class="initial-state">
 <div id="scroll" tabindex="0" aria-label="Текст книги"><article id="feed"></article><article id="original" hidden></article></div>
@@ -407,7 +410,7 @@ let lastListeningTick=Date.now();setInterval(()=>{const now=Date.now(),elapsed=M
 // Notes live in the reading flow; composing never rewrites the book's text.
 const noteWorkspace=document.createElement('section');
 noteWorkspace.id='noteWorkspace';noteWorkspace.hidden=true;noteWorkspace.setAttribute('role','dialog');noteWorkspace.setAttribute('aria-modal','true');noteWorkspace.setAttribute('aria-label','Создание заметки');
-const noteIcon=name=>'<img src="'+asset('note-'+name+'.svg')+'" alt="" draggable="false">';
+const noteIcon=name=>['pen','trash'].includes(name)?'<span class="note-glyph" aria-hidden="true" style="--note-glyph:url('+asset('note-'+name+'.svg')+')"></span>':'<img src="'+asset('note-'+name+'.svg')+'" alt="" draggable="false">';
 noteWorkspace.innerHTML='<div id="noteComposer"><div class="note-card"><div class="note-label">Моя заметка</div><textarea id="noteText" rows="1" placeholder="напиши пару строк" aria-label="Текст заметки" lang="ru" inputmode="none" spellcheck="false"></textarea><button id="noteCancel" class="note-action note-cancel" aria-label="Отменить заметку">'+noteIcon('close')+'</button><button id="noteConfirm" class="note-action note-confirm" aria-label="Сохранить заметку">'+noteIcon('check')+'</button></div></div><div id="noteKeyboard" role="group" aria-label="Русская клавиатура"><div id="noteKeyRows"></div><div class="note-keyboard-tools"><button id="noteEmoji" aria-label="Эмодзи">'+noteIcon('emoji')+'</button><span aria-hidden="true">'+noteIcon('dictation')+'</span></div><i class="note-keyboard-indicator" aria-hidden="true"></i></div>';
 phone.append(noteWorkspace);
 const noteField=$('#noteText');
@@ -595,7 +598,7 @@ function cloneAudioBlock(entry,fullscreen){
 }
 function renderAudioNoteStack(container,fullscreen){
  const notes=audioNotes();if(!notes.length){audioNoteIndex=0;container.innerHTML='<div class="audio-notes-empty"><div class="note-label">Мои заметки</div><p>Заметок пока нет</p><span>Создай заметку во время чтения.</span></div>';return;}audioNoteIndex%=notes.length;
- container.innerHTML='<div class="audio-note-back" aria-hidden="true"></div><div class="audio-note-front" role="button" tabindex="0" aria-label="Моя заметка '+(audioNoteIndex+1)+' из '+notes.length+'. Следующая заметка"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку в плеере"><img src="'+asset('audio-note-pen.svg')+'" alt=""></button><button class="note-action note-delete" aria-label="Удалить заметку в плеере"><img src="'+asset('note-trash.svg')+'" alt=""></button></div>';
+ container.innerHTML='<div class="audio-note-back" aria-hidden="true"></div><div class="audio-note-front" role="button" tabindex="0" aria-label="Моя заметка '+(audioNoteIndex+1)+' из '+notes.length+'. Следующая заметка"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку в плеере">'+noteIcon('pen')+'</button><button class="note-action note-delete" aria-label="Удалить заметку в плеере">'+noteIcon('trash')+'</button></div>';
  const front=container.querySelector('.audio-note-front'),copy=front.querySelector('.note-copy');copy.textContent=notes[audioNoteIndex].text;
  const flip=()=>{audioNoteIndex=(audioNoteIndex+1)%audioNotes().length;refreshAudioNotes();};
  container.querySelector('.audio-note-back').onclick=flip;

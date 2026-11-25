@@ -37,7 +37,7 @@ function cloneAudioBlock(entry,fullscreen){
 }
 function renderAudioNoteStack(container,fullscreen){
  const notes=audioNotes();if(!notes.length){audioNoteIndex=0;container.innerHTML='<div class="audio-notes-empty"><div class="note-label">Мои заметки</div><p>Заметок пока нет</p><span>Создай заметку во время чтения.</span></div>';return;}audioNoteIndex%=notes.length;
- container.innerHTML='<div class="audio-note-back" aria-hidden="true"></div><div class="audio-note-front" role="button" tabindex="0" aria-label="Моя заметка '+(audioNoteIndex+1)+' из '+notes.length+'. Следующая заметка"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку в плеере"><img src="'+asset('audio-note-pen.svg')+'" alt=""></button><button class="note-action note-delete" aria-label="Удалить заметку в плеере"><img src="'+asset('note-trash.svg')+'" alt=""></button></div>';
+ container.innerHTML='<div class="audio-note-back" aria-hidden="true"></div><div class="audio-note-front" role="button" tabindex="0" aria-label="Моя заметка '+(audioNoteIndex+1)+' из '+notes.length+'. Следующая заметка"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку в плеере">'+noteIcon('pen')+'</button><button class="note-action note-delete" aria-label="Удалить заметку в плеере">'+noteIcon('trash')+'</button></div>';
  const front=container.querySelector('.audio-note-front'),copy=front.querySelector('.note-copy');copy.textContent=notes[audioNoteIndex].text;
  const flip=()=>{audioNoteIndex=(audioNoteIndex+1)%audioNotes().length;refreshAudioNotes();};
  container.querySelector('.audio-note-back').onclick=flip;

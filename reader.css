@@ -123,3 +123,6 @@
 #deletionNotice.on{opacity:1}.deletion-message{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 14px/17px YS;letter-spacing:.28px}
 .deletion-countdown{position:relative;flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center}.deletion-countdown>img{position:absolute;inset:0;width:24px;height:24px}.deletion-countdown>i{position:absolute;inset:3px;border-radius:50%;background:conic-gradient(color-mix(in srgb,var(--ink) 22%,transparent) var(--timer-fill),transparent 0deg)}.deletion-countdown>b{position:relative;font:500 14px/17px YS;letter-spacing:.14px}
 #undoNoteDeletion{height:32px;flex:none;padding:0 16px;border-radius:1000px;font:500 14px/17px YS;letter-spacing:.14px}
+
+/* Note icons follow the Figma elements token in every reader/player view. */
+.note-glyph{display:block;width:16px;height:16px;background:var(--ink);-webkit-mask:var(--note-glyph) center/16px 16px no-repeat;mask:var(--note-glyph) center/16px 16px no-repeat;pointer-events:none}

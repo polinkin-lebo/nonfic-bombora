@@ -2,7 +2,7 @@
 // Notes live in the reading flow; composing never rewrites the book's text.
 const noteWorkspace=document.createElement('section');
 noteWorkspace.id='noteWorkspace';noteWorkspace.hidden=true;noteWorkspace.setAttribute('role','dialog');noteWorkspace.setAttribute('aria-modal','true');noteWorkspace.setAttribute('aria-label','Создание заметки');
-const noteIcon=name=>'<img src="'+asset('note-'+name+'.svg')+'" alt="" draggable="false">';
+const noteIcon=name=>['pen','trash'].includes(name)?'<span class="note-glyph" aria-hidden="true" style="--note-glyph:url('+asset('note-'+name+'.svg')+')"></span>':'<img src="'+asset('note-'+name+'.svg')+'" alt="" draggable="false">';
 noteWorkspace.innerHTML='<div id="noteComposer"><div class="note-card"><div class="note-label">Моя заметка</div><textarea id="noteText" rows="1" placeholder="напиши пару строк" aria-label="Текст заметки" lang="ru" inputmode="none" spellcheck="false"></textarea><button id="noteCancel" class="note-action note-cancel" aria-label="Отменить заметку">'+noteIcon('close')+'</button><button id="noteConfirm" class="note-action note-confirm" aria-label="Сохранить заметку">'+noteIcon('check')+'</button></div></div><div id="noteKeyboard" role="group" aria-label="Русская клавиатура"><div id="noteKeyRows"></div><div class="note-keyboard-tools"><button id="noteEmoji" aria-label="Эмодзи">'+noteIcon('emoji')+'</button><span aria-hidden="true">'+noteIcon('dictation')+'</span></div><i class="note-keyboard-indicator" aria-hidden="true"></i></div>';
 phone.append(noteWorkspace);
 const noteField=$('#noteText');
