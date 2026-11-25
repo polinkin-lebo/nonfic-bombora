@@ -154,3 +154,22 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 #homeIndicator{display:none!important}
 
 .audio-card-content .audio-example-copy{margin-top:12px;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent);text-align:left}.audio-card-content .audio-example-copy h3{font:500 18px/23px YS;margin:0 0 14px}.audio-card-content .audio-example-copy p{font:15px/21px YS;margin:0 0 16px}.audio-card-content .audio-example-copy p:last-child{margin-bottom:0}
+
+/* Player feed 4711:12177: ten 300 x 343 previews, grouped quotes and memo cards. */
+#audioSummaryDeck{height:375px;padding:16px 55px 16px 20px}.audio-summary-card{height:343px}
+.audio-summary-card>.audio-card-content{height:343px;background:var(--menu-bg)}
+.audio-summary-card.preview-clipped .audio-card-content>.card,.audio-summary-card.preview-clipped .note-copy{mask-image:none!important;-webkit-mask-image:none!important}
+.audio-preview-overlay{position:absolute;left:0;right:0;bottom:0;height:136px;border-radius:16px;background:linear-gradient(to bottom,color-mix(in srgb,var(--menu-bg) 0%,transparent),var(--menu-bg) 60.03%);pointer-events:none}
+.audio-preview-overlay .audio-preview-open{position:absolute;left:50%;transform:translateX(-50%);bottom:20px;width:max-content;height:32px;min-height:32px;padding:0 16px;border:0;border-radius:1000px;background:color-mix(in srgb,var(--ink) 20%,transparent);color:var(--ink);font:500 14px/17px YS;letter-spacing:.14px;pointer-events:auto}
+.audio-summary-card .choice{background:color-mix(in srgb,var(--ink) 20%,transparent)}
+.audio-summary-card .circles{width:268px;height:110px;padding:2px 11px;align-self:center}.audio-summary-card .circles-asset{position:static;width:246px;height:106px}
+.audio-summary-card .illustration-note{font:14px/19px YS}.audio-summary-card .illustration-heading{gap:8px}
+.audio-summary-card[data-kind=notes]>.audio-card-content{background:var(--bg)}
+.audio-summary-card .audio-note-back{inset:0;background:transparent;opacity:1;height:32px;border-radius:0}.audio-note-back-top{position:absolute;left:30px;top:0;width:240px;height:16px}.audio-note-back-middle{position:absolute;left:15px;top:16px;width:270px;height:16px}
+.audio-summary-card .audio-note-front{top:32px;height:311px;background:var(--menu-bg)}
+.audio-grouped-items{display:flex;flex-direction:column;gap:12px;width:100%;min-width:0}
+.audio-card-content .audio-grouped-items>.slide{width:100%;min-width:0;min-height:0;flex:none;height:auto;margin:0;border-radius:12px;background:var(--soft);padding:20px 16px;overflow:visible}
+.audio-card-content .audio-grouped-items>.memo{border-radius:16px;padding:16px 20px 20px}
+.audio-grouped-items .quote-text,.audio-grouped-items .eyebrow,.audio-grouped-items .source-link{width:auto;max-width:100%;white-space:normal}
+.audio-grouped-items .quote-text{margin:12px 0}.audio-grouped-items .memo h3{font:500 18px/21.6px Books;margin:0 0 12px}
+.audio-summary-card[data-kind=save] .card{justify-content:center;gap:16px}.audio-summary-card[data-kind=save] .primary{align-self:center;width:172px}.audio-summary-card[data-kind=save] .card>p{font:16px/19.2px YS}

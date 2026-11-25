@@ -16,13 +16,28 @@ const audioSeedNotes=[
 let audioDeckIndex=0,audioNoteIndex=0,audioDeckBuilt=false,audioFullFocus=null,audioFullInert=[];
 const audioSourceObservers=[];
 const audioNotes=()=>[...audioSeedNotes,...noteRecords.values()];
+function appendAudioExample(container,label){const extra=AUDIO_EXAMPLES[label];if(!extra)return;const section=document.createElement('section');section.className='audio-example-copy';const title=document.createElement('h3');title.textContent=extra.title;section.append(title);for(const text of extra.paragraphs){const p=document.createElement('p');p.textContent=text;section.append(p);}container.append(section);}
 function cloneAudioBlock(entry,fullscreen){
  const source=entry.source,clone=source.cloneNode(true),originals=[source,...source.querySelectorAll('*')],copies=[clone,...clone.querySelectorAll('*')];
  copies.forEach((copy,i)=>{
   const original=originals[i];copy.removeAttribute('id');copy.removeAttribute('tabindex');
   if(original.matches('button,a'))copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();original.click();if(original.matches('a[href^="#original"]'))returnToReading({keepReadingPosition:true});});
  });
- const extra=AUDIO_EXAMPLES[entry.label];if(extra){const section=document.createElement('section');section.className='audio-example-copy';const title=document.createElement('h3');title.textContent=extra.title;section.append(title);for(const text of extra.paragraphs){const p=document.createElement('p');p.textContent=text;section.append(p);}clone.append(section);}
+ if(entry.kind==='quotes'||entry.kind==='memos'){
+  const list=clone.querySelector('.carousel');if(list){list.className='audio-grouped-items';list.removeAttribute('tabindex');}
+ }
+ if(entry.kind==='save'){
+  const title=document.createElement('h2');title.textContent='Сохранить конспект';clone.prepend(title);
+  const caption=clone.querySelector('p');if(caption)caption.textContent='Соберём эту главу в конспект со всеми заметками, цитатами и личными дополнениями';
+  clone.querySelector('[data-save]').textContent='Сохранить';
+ }
+ if(!fullscreen&&entry.kind==='illusion'){
+  clone.querySelector('.circles-asset').src=asset('audio-preview-circles.svg');clone.querySelectorAll('.circle-dot').forEach(dot=>dot.remove());
+ }
+ if(fullscreen){
+  if(entry.kind==='memos')clone.querySelectorAll('.memo').forEach(memo=>appendAudioExample(memo,memo.querySelector('h3').textContent));
+  else appendAudioExample(clone,entry.kind==='quotes'?'Цитата автора':entry.label);
+ }
  clone.classList.add('card');
  if(entry.kind==='comparison')clone.classList.add('audio-comparison');
  if(entry.kind==='quote')clone.classList.add('audio-quote-card');
@@ -32,17 +47,19 @@ function cloneAudioBlock(entry,fullscreen){
   const original=originals[i];for(const attr of ['aria-checked','aria-pressed','disabled']){const value=original.getAttribute(attr);if(value===null)copy.removeAttribute(attr);else copy.setAttribute(attr,value);}
   for(const name of ['revealed','saved'])copy.classList.toggle(name,original.classList.contains(name));
   if(original.matches('.circle-dot'))copy.style.opacity=original.style.opacity;
+  if(original.matches('.note-copy'))copy.textContent=original.textContent;
+  if(original.matches('.editable-note-slide'))copy.hidden=!original.isConnected;
  });
- const observer=new MutationObserver(sync);observer.observe(source,{attributes:true,subtree:true,attributeFilter:['aria-checked','aria-pressed','disabled','class','style']});audioSourceObservers.push({observer,fullscreen});sync();
+ const observer=new MutationObserver(sync);observer.observe(source,{attributes:true,subtree:true,childList:true,characterData:true,attributeFilter:['aria-checked','aria-pressed','disabled','class','style']});audioSourceObservers.push({observer,fullscreen});sync();
  return clone;
 }
 function renderAudioNoteStack(container,fullscreen){
  const notes=audioNotes();if(!notes.length){audioNoteIndex=0;container.innerHTML='<div class="audio-notes-empty"><div class="note-label">Мои заметки</div><p>Заметок пока нет</p><span>Создай заметку во время чтения.</span></div>';return;}audioNoteIndex%=notes.length;
- container.innerHTML='<div class="audio-note-back" aria-hidden="true"></div><div class="audio-note-front" role="button" tabindex="0" aria-label="Моя заметка '+(audioNoteIndex+1)+' из '+notes.length+'. Следующая заметка"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку в плеере">'+noteIcon('pen')+'</button><button class="note-action note-delete" aria-label="Удалить заметку в плеере">'+noteIcon('trash')+'</button></div>';
+ container.innerHTML='<div class="audio-note-back" aria-hidden="true"><img class="audio-note-back-top" src="'+asset('audio-note-back-top.svg')+'" alt=""><img class="audio-note-back-middle" src="'+asset('audio-note-back-middle.svg')+'" alt=""></div><div class="audio-note-front" role="button" tabindex="0" aria-label="Моя заметка '+(audioNoteIndex+1)+' из '+notes.length+'. Следующая заметка"><div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать заметку в плеере">'+noteIcon('pen')+'</button><button class="note-action note-delete" aria-label="Удалить заметку в плеере">'+noteIcon('trash')+'</button></div>';
  const front=container.querySelector('.audio-note-front'),copy=front.querySelector('.note-copy');copy.textContent=notes[audioNoteIndex].text;
  const flip=()=>{audioNoteIndex=(audioNoteIndex+1)%audioNotes().length;refreshAudioNotes();};
  container.querySelector('.audio-note-back').onclick=flip;
- front.addEventListener('click',e=>{if(e.target.closest('button'))return;if(!fullscreen&&copy.scrollHeight>front.clientHeight-59){openAudioFullscreen(audioDeckEntries.findIndex(e=>e.kind==='notes'));return;}flip();});
+ front.addEventListener('click',e=>{if(e.target.closest('button'))return;if(!fullscreen){openAudioFullscreen(audioDeckEntries.findIndex(e=>e.kind==='notes'));return;}flip();});
  front.addEventListener('keydown',e=>{if(e.target!==front)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();flip();}});
  front.querySelector('.note-edit').onclick=e=>{
   e.stopPropagation();const original=audioNotes()[audioNoteIndex],button=e.currentTarget;
@@ -62,19 +79,26 @@ function audioPage(entry,index,fullscreen){
  const content=document.createElement('div');content.className='audio-card-content';page.append(content);
  if(entry.kind==='notes'){content.classList.add('audio-note-stack');renderAudioNoteStack(content,fullscreen);}
  else {page.tabIndex=0;page.setAttribute('aria-haspopup','dialog');content.append(cloneAudioBlock(entry,fullscreen));if(!fullscreen){page.addEventListener('click',e=>{if(e.target.closest('button,a,input,textarea'))return;openAudioFullscreen(index);});page.addEventListener('keydown',e=>{if(e.target===page&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openAudioFullscreen(index);}});}}
- if(!fullscreen){const expand=document.createElement('button');expand.className='audio-preview-open';expand.textContent='Развернуть';expand.setAttribute('aria-label','Развернуть: '+entry.label);expand.onclick=e=>{e.stopPropagation();openAudioFullscreen(index);};page.append(expand);
-  page.addEventListener('click',e=>{const control=e.target.closest('button,a');if(entry.kind==='notes'||!page.classList.contains('preview-clipped')||!control||control===expand)return;const zoom=phone.getBoundingClientRect().height/812;if(control.getBoundingClientRect().bottom>content.getBoundingClientRect().top+196*zoom){e.preventDefault();e.stopImmediatePropagation();openAudioFullscreen(index);}},true);
+ if(!fullscreen){
+  page.tabIndex=0;page.setAttribute('aria-haspopup','dialog');
+  page.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openAudioFullscreen(index);},true);
+  page.addEventListener('keydown',e=>{if(e.target===page&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();openAudioFullscreen(index);}},true);
+  if(['comparison','video','coffee','quotes','memos'].includes(entry.kind)){
+   const overlay=document.createElement('div');overlay.className='audio-preview-overlay';
+   const expand=document.createElement('button');expand.className='audio-preview-open';expand.textContent='Смотреть полностью';expand.setAttribute('aria-label','Смотреть полностью: '+entry.label);overlay.append(expand);page.append(overlay);
+  }
  }
+
  return page;
 }
 function buildAudioDeck(){
  if(audioDeckBuilt)return;audioDeckBuilt=true;
  const add=(id,label,kind='block')=>audioDeckEntries.push({source:document.getElementById('s-'+id).querySelector('.card'),label,kind});
- add('4698:7123','Что бы ты выбрал?','choice');add('4698:7135','Как меняется выбор','comparison');audioDeckEntries.push({kind:'notes',label:'Мои заметки'});
- add('4698:7175','Одинаковый размер — разное впечатление','illusion');add('4698:7197','Автор показывает на примерах','video');add('4698:7211','Почему большой кофе так выгоден?','coffee');
- audioDeckEntries.push({source:document.querySelector('#s-4698\\:7240 .quote-slide'),label:'Цитата автора',kind:'quote'});
- document.querySelectorAll('#s-4698\\:7248 .memo').forEach(source=>audioDeckEntries.push({source,label:source.querySelector('h3').textContent,kind:'memo'}));
+ add('4698:7123','Что бы ты выбрал?','choice');add('4698:7135','Как меняется выбор','comparison');add('4698:7175','Одинаковый размер — разное впечатление','illusion');audioDeckEntries.push({kind:'notes',label:'Мои заметки'});
+ add('4698:7197','Автор показывает на примерах','video');add('4698:7211','Почему большой кофе так выгоден?','coffee');
+ add('4698:7240','Цитаты из главы','quotes');add('4698:7248','Интересно запомнить','memos');
  add('4698:7277','Три главные мысли','takeaways');audioDeckEntries.push({source:document.getElementById('s-4698:7290'),label:'Сохранить главу в Конспект',kind:'save'});
+
  audioDeckEntries.forEach((entry,i)=>audioDeck.append(audioPage(entry,i,false)));
  const previews=new ResizeObserver(refreshAudioPreviews);audioDeck.querySelectorAll('.audio-card-content>.card').forEach(card=>previews.observe(card));document.fonts.ready.then(refreshAudioPreviews);requestAnimationFrame(refreshAudioPreviews);
  attachAudioPaging(audioDeck,false);
