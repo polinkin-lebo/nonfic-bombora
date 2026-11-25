@@ -122,7 +122,7 @@
 .audio-note-front{background:var(--menu-bg)}
 #deletionNotice{position:absolute;z-index:70;left:12px;right:12px;bottom:20px;height:48px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:var(--menu-bg);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .18s ease;--timer-fill:0deg}
 #deletionNotice.on{opacity:1}.deletion-message{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 14px/17px YS;letter-spacing:.28px}
-.deletion-countdown{position:relative;flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center}.deletion-countdown>img{position:absolute;inset:0;width:24px;height:24px}.deletion-countdown>i{position:absolute;inset:3px;border-radius:50%;background:conic-gradient(color-mix(in srgb,var(--ink) 22%,transparent) var(--timer-fill),transparent 0deg)}.deletion-countdown>b{position:relative;font:500 14px/17px YS;letter-spacing:.14px}
+.deletion-countdown{position:relative;flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center}.deletion-countdown:before{content:'';position:absolute;inset:2px;border:2px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:50%}.deletion-countdown>i{position:absolute;inset:2px;border-radius:50%;background:conic-gradient(var(--ink) var(--timer-fill),transparent 0deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px))}.deletion-countdown>b{position:relative;font:500 14px/17px YS;letter-spacing:.14px}
 #undoNoteDeletion{height:32px;flex:none;padding:0 16px;border-radius:1000px;font:500 14px/17px YS;letter-spacing:.14px}
 
 /* Note icons follow the Figma elements token in every reader/player view. */
@@ -137,16 +137,16 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 /* Warm liquid-glass insertion control, Figma 4719:16328. */
 #originalAssist{position:absolute;inset:0;z-index:19;pointer-events:none}
 .original-glass{background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);box-shadow:0 1px 10px #0000001a,inset 0 1px 1px color-mix(in srgb,var(--bg) 95%,white 5%),inset 0 -1px 1px color-mix(in srgb,var(--ink) 8%,transparent);border:1px solid color-mix(in srgb,var(--bg) 85%,transparent)}
-#originalLumen{position:absolute;left:16px;bottom:39.346px;width:39.654px;height:39.654px;padding:0;border-radius:1000px;display:grid;place-items:center;pointer-events:auto;overflow:hidden}
+#originalLumen{position:absolute;left:16px;bottom:51.346px;width:39.654px;height:39.654px;padding:0;border-radius:1000px;display:grid;place-items:center;pointer-events:auto;overflow:hidden}
 #originalLumen img{display:block;width:25.234px;height:25.234px;object-fit:cover;pointer-events:none}
-#originalDensity{position:absolute;left:60px;bottom:43px;width:299px;height:36px;border-radius:1000px;padding:7px;pointer-events:auto}
+#originalDensity{position:absolute;left:60px;bottom:55px;width:299px;height:36px;border-radius:1000px;padding:7px;pointer-events:auto}
 .original-density-track{position:relative;height:20px;width:283px;border-radius:20px;background:var(--soft)}
 #originalDensityFill{position:absolute;left:0;top:0;height:20px;background:var(--ink);border-radius:20px}
-.original-density-track>img{position:absolute;left:22px;top:4.074px;width:240px;height:11.8519px;pointer-events:none}
-#originalDensityThumb{position:absolute;top:-2px;width:24px;height:24px;pointer-events:none}
-#originalDensityThumb img{position:absolute;left:-10px;top:-9px;width:44px;height:44px}
+.original-density-track>.original-density-ticks{position:absolute;left:22px;top:4.074px;width:240px;height:11.8519px;pointer-events:none;color:color-mix(in srgb,var(--ink) 30%,transparent)}.original-density-ticks>i{position:absolute;top:2.926px;width:2px;height:6px;transform:translateX(-1px);border-radius:1px;background:currentColor}
+#originalDensityThumb{position:absolute;top:-2px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:0 1px 2px #0002;pointer-events:none}
+.original-density-track>#originalDensityFilledTicks{color:color-mix(in srgb,var(--bg) 55%,transparent)}
 #originalDensityInput{position:absolute;left:7px;top:0;width:283px;height:36px;margin:0;opacity:0;cursor:ew-resize}
-#originalDensityCaption{position:absolute;left:16px;right:16px;bottom:14px;margin:0;font:12px/17px YS;text-align:center;color:#027d88}
+#originalDensityCaption{position:absolute;left:16px;right:16px;bottom:26px;margin:0;font:12px/17px YS;text-align:center;color:#027d88}
 .original-assist-wash{position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(179.75deg,transparent .5%,var(--bg) 45.05%);opacity:0;transition:opacity .2s;pointer-events:none}#originalAssist.expanded .original-assist-wash{opacity:1}
 
 .original-density-open #audioDock{opacity:0;pointer-events:none}
@@ -351,7 +351,7 @@ function fit(){const z=innerWidth>620?Math.min(1,(innerHeight-40)/812):Math.min(
 </script><script>'use strict';
 // Timed, reversible note deletion. Figma snackbar 4719:14222.
 const deletionNotice=document.createElement('div');deletionNotice.id='deletionNotice';deletionNotice.hidden=true;deletionNotice.setAttribute('role','status');deletionNotice.setAttribute('aria-live','polite');
-deletionNotice.innerHTML='<span class="deletion-countdown" aria-hidden="true"><i></i><img src="'+asset('delete-timer.svg')+'" alt=""><b>4</b></span><span class="deletion-message">Ваша заметка удалена</span><button id="undoNoteDeletion">Отмена</button>';
+deletionNotice.innerHTML='<span class="deletion-countdown" aria-hidden="true"><i></i><b>4</b></span><span class="deletion-message">Ваша заметка удалена</span><button id="undoNoteDeletion">Отмена</button>';
 phone.append(deletionNotice);
 let deletionFrame=0,deletionHideTimer=0,deletionRestore=null,deletionStarted=0;
 const deletionDuration=4000;
@@ -648,11 +648,12 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('#selectionMenu
 </script><script>'use strict';
 // The original book keeps its insertion control when the reading chrome is hidden.
 const originalAssist=document.createElement('section');originalAssist.id='originalAssist';originalAssist.setAttribute('aria-label','Настройки вставок в оригинале');originalAssist.hidden=true;
-originalAssist.innerHTML='<div class="original-assist-wash" aria-hidden="true"></div><button id="originalLumen" class="original-glass" aria-label="Настроить количество ИИ-вставок" aria-expanded="false" aria-controls="originalDensity"><img src="'+asset('1ee7c.png')+'" alt=""></button><div id="originalDensity" class="original-glass" hidden><div class="original-density-track" aria-hidden="true"><i id="originalDensityFill"></i><img src="'+asset('original-density-ticks.svg')+'" alt=""><span id="originalDensityThumb"><img src="'+asset('original-density-thumb.svg')+'" alt=""></span></div><input id="originalDensityInput" type="range" min="0" max="100" step="1" value="'+density+'" aria-label="Количество ИИ-вставок в книге"></div><p id="originalDensityCaption" hidden aria-live="polite"></p>';
+const originalTickMarks=[1,28,54,80,107,133,160,186,212,239].map(x=>'<i style="left:'+x+'px"></i>').join('');
+originalAssist.innerHTML='<div class="original-assist-wash" aria-hidden="true"></div><button id="originalLumen" class="original-glass" aria-label="Настроить количество ИИ-вставок" aria-expanded="false" aria-controls="originalDensity"><img src="'+asset('1ee7c.png')+'" alt=""></button><div id="originalDensity" class="original-glass" hidden><div class="original-density-track" aria-hidden="true"><i id="originalDensityFill"></i><span class="original-density-ticks">'+originalTickMarks+'</span><span id="originalDensityFilledTicks" class="original-density-ticks">'+originalTickMarks+'</span><span id="originalDensityThumb"></span></div><input id="originalDensityInput" type="range" min="0" max="100" step="1" value="'+density+'" aria-label="Количество ИИ-вставок в книге"></div><p id="originalDensityCaption" hidden aria-live="polite"></p>';
 phone.append(originalAssist);let originalDensityOpen=false;
 function updateOriginalDensityUI(){
  $('#originalDensityInput').value=density;const edge=12+259*density/100;
- $('#originalDensityFill').style.width=(density===0?0:edge)+'px';$('#originalDensityThumb').style.left=(edge-12)+'px';
+ $('#originalDensityFill').style.width=(density===0?0:edge)+'px';$('#originalDensityFilledTicks').style.clipPath='inset(0 '+Math.max(0,262-(density===0?0:edge))+'px 0 0)';$('#originalDensityThumb').style.left=(edge-12)+'px';
  $('#originalDensityCaption').textContent=densityCaption();
  $('#originalDensity').hidden=!originalDensityOpen;$('#originalDensityCaption').hidden=!originalDensityOpen;originalAssist.classList.toggle('expanded',originalDensityOpen);if(phone.classList.contains('original-density-open')!==originalDensityOpen)phone.classList.toggle('original-density-open',originalDensityOpen);$('#originalLumen').setAttribute('aria-expanded',String(originalDensityOpen));
 }

@@ -1,7 +1,7 @@
 'use strict';
 // Timed, reversible note deletion. Figma snackbar 4719:14222.
 const deletionNotice=document.createElement('div');deletionNotice.id='deletionNotice';deletionNotice.hidden=true;deletionNotice.setAttribute('role','status');deletionNotice.setAttribute('aria-live','polite');
-deletionNotice.innerHTML='<span class="deletion-countdown" aria-hidden="true"><i></i><img src="'+asset('delete-timer.svg')+'" alt=""><b>4</b></span><span class="deletion-message">Ваша заметка удалена</span><button id="undoNoteDeletion">Отмена</button>';
+deletionNotice.innerHTML='<span class="deletion-countdown" aria-hidden="true"><i></i><b>4</b></span><span class="deletion-message">Ваша заметка удалена</span><button id="undoNoteDeletion">Отмена</button>';
 phone.append(deletionNotice);
 let deletionFrame=0,deletionHideTimer=0,deletionRestore=null,deletionStarted=0;
 const deletionDuration=4000;
