@@ -205,6 +205,9 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 .summary-audio #audioSummaryDeck{height:100%;padding-top:12px;padding-bottom:16px}
 /* A temporarily hidden progress row keeps the bottom actions at the same baseline. */
 #footer .progress-area[hidden]{display:flex!important;visibility:hidden}
+
+/* Final audio card matches the save-summary design. */
+.audio-summary-card[data-kind=save] .card>p{color:var(--ink)}
 </style>
 <main id="shell"><div id="phone" class="initial-state">
 <div id="scroll" tabindex="0" aria-label="Текст книги"><article id="feed"></article><article id="original" hidden></article></div>
@@ -838,7 +841,7 @@ function cloneAudioBlock(entry,fullscreen){
  }
  if(entry.kind==='save'){
   const title=document.createElement('h2');title.textContent='Сохранить конспект';clone.prepend(title);
-  const caption=clone.querySelector('p');if(caption)caption.textContent='Соберём эту главу в конспект со всеми заметками, цитатами и личными дополнениями';
+  const caption=clone.querySelector('p');if(caption){caption.textContent='Соберем эту главу в конспект со всеми заметками, цитатами и личными дополнениями';title.after(caption);}
   clone.querySelector('[data-save]').textContent='Сохранить';
  }
  if(!fullscreen&&entry.kind==='illusion'){
@@ -990,7 +993,7 @@ const audioBookDeck=document.createElement('div');audioBookDeck.id='audioBookDec
 const audioCoverStack=$('.listening-cover-stack'),audioRemaining=$('#listeningRemaining');
 $('.listening-cover-area').prepend(audioBookDeck);audioBookDeck.append(audioCoverStack);listeningScreen.insertBefore(audioRemaining,$('.listening-actions'));
 function audioEntryKey(entry){return entry?.kind==='audio-note'?entry.record.id:entry?.source?.closest('section')?.id+':'+entry?.kind;}
-function addAudioNoteEntries(){for(const record of audioNoteRecords.values()){const index=audioDeckEntries.findIndex(entry=>audioEntryKey(entry)===record.afterEntry);audioDeckEntries.splice(Math.max(0,index)+1,0,{kind:'audio-note',record,label:'Моя заметка'});}}
+function addAudioNoteEntries(){for(const record of audioNoteRecords.values()){const index=audioDeckEntries.findIndex(entry=>audioEntryKey(entry)===record.afterEntry);const last=audioDeckEntries.findIndex(entry=>entry.kind==='save');const position=Math.max(0,index)+1;audioDeckEntries.splice(last<0?position:Math.min(position,last),0,{kind:'audio-note',record,label:'Моя заметка'});}}
 function renderCreatedAudioNote(container,record,fullscreen=false){
  const card=document.createElement('div');card.className='note-card audio-created-note';card.dataset.audioNote=record.id;
  card.innerHTML='<div class="note-label">Моя заметка</div><p class="note-copy"></p><button class="note-action note-edit" aria-label="Редактировать аудиозаметку">'+noteIcon('pen')+'</button><button class="note-action note-delete" aria-label="Удалить аудиозаметку">'+noteIcon('trash')+'</button>';

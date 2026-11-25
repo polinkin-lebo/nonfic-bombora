@@ -28,7 +28,7 @@ function cloneAudioBlock(entry,fullscreen){
  }
  if(entry.kind==='save'){
   const title=document.createElement('h2');title.textContent='Сохранить конспект';clone.prepend(title);
-  const caption=clone.querySelector('p');if(caption)caption.textContent='Соберём эту главу в конспект со всеми заметками, цитатами и личными дополнениями';
+  const caption=clone.querySelector('p');if(caption){caption.textContent='Соберем эту главу в конспект со всеми заметками, цитатами и личными дополнениями';title.after(caption);}
   clone.querySelector('[data-save]').textContent='Сохранить';
  }
  if(!fullscreen&&entry.kind==='illusion'){

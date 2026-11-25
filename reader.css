@@ -204,3 +204,6 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 .summary-audio #audioSummaryDeck{height:100%;padding-top:12px;padding-bottom:16px}
 /* A temporarily hidden progress row keeps the bottom actions at the same baseline. */
 #footer .progress-area[hidden]{display:flex!important;visibility:hidden}
+
+/* Final audio card matches the save-summary design. */
+.audio-summary-card[data-kind=save] .card>p{color:var(--ink)}
