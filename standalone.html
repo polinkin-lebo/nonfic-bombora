@@ -906,6 +906,7 @@ function audioPage(entry,index,fullscreen){
  if(entry.kind==='audio-note'){renderCreatedAudioNote(content,entry.record,fullscreen);}
  else if(entry.kind==='notes'){content.classList.add('audio-note-stack');renderAudioNoteStack(content,fullscreen);}
  else {page.tabIndex=0;page.setAttribute('aria-haspopup','dialog');content.append(cloneAudioBlock(entry,fullscreen));if(!fullscreen){page.addEventListener('click',e=>{if(e.target.closest('button,a,input,textarea'))return;openAudioFullscreen(index);});page.addEventListener('keydown',e=>{if(e.target===page&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openAudioFullscreen(index);}});}}
+ if(entry.kind==='save'){page.removeAttribute('aria-haspopup');page.removeAttribute('tabindex');return page;}
  if(!fullscreen){
   page.tabIndex=0;page.setAttribute('aria-haspopup','dialog');
   page.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openAudioFullscreen(index);},true);
@@ -937,7 +938,7 @@ function attachAudioPaging(view,fullscreen){
  const step=()=>audioPagingStep(view,fullscreen);
  const clearSettling=()=>{clearTimeout(settleTimer);view.classList.remove('audio-settling');};
  const setIndex=index=>{
-  index=Math.max(0,Math.min(audioDeckEntries.length-1,index));audioDeckIndex=index;
+  index=Math.max(0,Math.min(view.children.length-1,index));audioDeckIndex=index;
   clearSettling();view.classList.add('audio-settling');
   view.scrollTo({left:index*step(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
   settleTimer=setTimeout(clearSettling,450);
@@ -981,9 +982,9 @@ function attachAudioPaging(view,fullscreen){
 
 attachAudioPaging(audioFullPages,true);
 function openAudioFullscreen(index){
- if(!recap||!listeningMode)return;audioDeckIndex=index;audioFullFocus=document.activeElement;
+ if(!recap||!listeningMode||audioDeckEntries[index]?.kind==='save')return;audioDeckIndex=index;audioFullFocus=document.activeElement;
  audioFullInert=[$('#header'),$('#status'),listeningScreen].map(element=>({element,previous:element.inert}));audioFullInert.forEach(({element})=>element.inert=true);
- audioDeckEntries.forEach((entry,i)=>audioFullPages.append(audioPage(entry,i,true)));audioFullscreen.hidden=false;phone.classList.add('audio-full-open');audioFullPages.scrollLeft=index*audioPagingStep(audioFullPages,true);$('#audioFullClose').focus({preventScroll:true});
+ audioDeckEntries.forEach((entry,i)=>{if(entry.kind!=='save')audioFullPages.append(audioPage(entry,i,true));});audioFullscreen.hidden=false;phone.classList.add('audio-full-open');audioFullPages.scrollLeft=index*audioPagingStep(audioFullPages,true);$('#audioFullClose').focus({preventScroll:true});
 }
 function closeAudioFullscreen(){
  if(audioFullscreen.hidden)return;audioFullscreen.hidden=true;phone.classList.remove('audio-full-open');audioFullInert.forEach(({element,previous})=>element.inert=previous);
