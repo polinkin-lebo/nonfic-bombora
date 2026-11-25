@@ -14,8 +14,8 @@ const summaryWords=FEED.filter(s=>s.name.startsWith('Чтение')).flatMap(s=>
 const audioSummaryDuration=Math.ceil(summaryWords/160*60/15)*15;
 const activeAudioDuration=()=>recap?audioSummaryDuration:audioBookDuration;
 const switchReadingRecap=switchRecap;
-switchRecap=function(on,options={}){const fraction=audioPosition/activeAudioDuration(),previous=recap;switchReadingRecap(on,options);if(previous!==recap){audioPosition=fraction*activeAudioDuration();updateListening();}};
-let savedCollapseHandler,savedMoreHandler,savedHeaderIcons;
+switchRecap=function(on,options={}){const fraction=audioPosition/activeAudioDuration(),previous=recap;switchReadingRecap(on,options);if(previous!==recap){audioPosition=(listeningMode?fraction:readingProgressFraction())*activeAudioDuration();updateListening();}};
+let savedCollapseHandler,savedMoreHandler,savedHeaderIcons,audioEntryReading=null;
 const timeString=(seconds,hours=false)=>{const n=Math.max(0,Math.floor(seconds)),h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;return(hours?String(h).padStart(2,'0')+':':'')+String(hours?m:Math.floor(n/60)).padStart(2,'0')+':'+String(s).padStart(2,'0');};
 function updateListening(){
  const fraction=audioPosition/activeAudioDuration();
@@ -27,16 +27,17 @@ function updateListening(){
 }
 function openListening(){
  if(listeningMode)return;
+ audioEntryReading={mode:recap,scroll:sc.scrollTop,fraction:readingProgressFraction()};audioPosition=audioEntryReading.fraction*activeAudioDuration();
  listeningMode=true;playing=true;paused=false;
  savedCollapseHandler=$('#collapse').onclick;savedMoreHandler=$('#more').onclick;savedHeaderIcons=[$('#collapse img').getAttribute('src'),$('#more img').getAttribute('src')];
  $('#collapse').onclick=returnToReading;$('#collapse img').src=asset('991b4.svg');$('#more img').src=asset('b5b59.svg');$('#more').onclick=listeningMenu;
  phone.classList.add('listening-mode');listeningScreen.hidden=false;sc.setAttribute('aria-hidden','true');$('#status').setAttribute('aria-hidden','false');updateAudio();updateListening();
 }
-function returnToReading(){
+function returnToReading({keepReadingPosition=false}={}){
  if(!listeningMode)return;
- const readingPosition=sc.scrollTop;
+ const targetScroll=sc.scrollTop,fraction=audioPosition/activeAudioDuration(),samePlace=audioEntryReading?.mode===recap&&Math.round(audioEntryReading.fraction*10000)===Math.round(fraction*10000);
  listeningMode=false;playing=false;paused=false;listeningScreen.hidden=true;phone.classList.remove('listening-mode');sc.removeAttribute('aria-hidden');$('#status').setAttribute('aria-hidden',String(phone.classList.contains('hidden-controls')));
- $('#collapse').onclick=savedCollapseHandler;$('#more').onclick=savedMoreHandler;$('#collapse img').src=savedHeaderIcons[0];$('#more img').src=savedHeaderIcons[1];updateAudio();programScroll(readingPosition);
+ $('#collapse').onclick=savedCollapseHandler;$('#more').onclick=savedMoreHandler;$('#collapse img').src=savedHeaderIcons[0];$('#more img').src=savedHeaderIcons[1];updateAudio();if(keepReadingPosition){resumedReadingProgress=null;programScroll(targetScroll);}else if(samePlace){programScroll(audioEntryReading.scroll);resumedReadingProgress={fraction,mode:recap,distance:position().distance};updateProgress();}else resumeReadingProgress(fraction);
 }
 $('#listen').onclick=openListening;$('#returnToReading').onclick=returnToReading;
 $('#listeningPause').onclick=()=>{playing=!playing;updateListening();};

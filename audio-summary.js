@@ -20,7 +20,7 @@ function cloneAudioBlock(entry,fullscreen){
  const source=entry.source,clone=source.cloneNode(true),originals=[source,...source.querySelectorAll('*')],copies=[clone,...clone.querySelectorAll('*')];
  copies.forEach((copy,i)=>{
   const original=originals[i];copy.removeAttribute('id');copy.removeAttribute('tabindex');
-  if(original.matches('button,a'))copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();original.click();if(original.matches('a[href^="#original"]'))returnToReading();});
+  if(original.matches('button,a'))copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();original.click();if(original.matches('a[href^="#original"]'))returnToReading({keepReadingPosition:true});});
  });
  clone.classList.add('card');
  if(entry.kind==='comparison')clone.classList.add('audio-comparison');
@@ -141,6 +141,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!audioFullscreen.hi
 const updateAudioPlayer=updateListening;
 updateListening=function(){updateAudioPlayer();listeningScreen.classList.toggle('summary-audio',recap);$('.listening-cover-stack').hidden=recap;audioDeck.hidden=!recap;if(recap&&listeningMode){buildAudioDeck();}else if(!recap)closeAudioFullscreen();};
 const leaveAudioPlayer=returnToReading;
-returnToReading=function(){closeAudioFullscreen();leaveAudioPlayer();};$('#returnToReading').onclick=returnToReading;
+returnToReading=function(options){closeAudioFullscreen();leaveAudioPlayer(options);};$('#returnToReading').onclick=returnToReading;
 
 const enterAudioPlayer=openListening;openListening=function(){enterAudioPlayer();refreshAudioNotes();};$('#listen').onclick=openListening;

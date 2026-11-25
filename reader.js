@@ -48,7 +48,16 @@ sc.addEventListener('scroll',()=>{const y=sc.scrollTop,dy=y-lastScroll;if(phone.
 function readingSections(){return [...document.querySelectorAll(recap?'#feed>.reader-section':'#original>.reader-section')];}
 function position(){const max=sc.scrollHeight-sc.clientHeight,zoom=phone.getBoundingClientRect().height/812,inset=parseFloat(getComputedStyle(recap?$('#feed'):$('#original')).paddingTop);const segments=readingSections().map(el=>{const top=sc.scrollTop+(el.getBoundingClientRect().top-phone.getBoundingClientRect().top)/zoom;return{start:Math.max(0,Math.min(max,top-inset)),length:el.offsetHeight};});const total=segments.reduce((n,s)=>n+s.length,0),distance=segments.reduce((n,s)=>n+Math.max(0,Math.min(s.length,sc.scrollTop-s.start)),0);return{segments,total,distance};}
 function seek(distance){const p=position();let left=Math.max(0,Math.min(p.total,distance));for(const s of p.segments){if(left<=s.length){programScroll(s.start+left);return;}left-=s.length;}programScroll(sc.scrollHeight-sc.clientHeight);}
-function updateProgress(){const p=position(),fraction=p.distance/Math.max(1,p.total);$('#seek').value=Math.round(3400+fraction*6600);$('#progress').style.setProperty('--value',(34+fraction*66)+'%');$('#percent').textContent=Math.round(34+fraction*66)+'% книги';$('#pagesLeft').textContent='ещё '+Math.max(0,Math.ceil(8*(1-fraction)))+' стр';$('#sceneLeft').textContent=Math.max(0,Math.ceil(3*(1-fraction)));$('#rewind').disabled=p.distance<1;const end=readingSections().at(-1);$('.progress-area').hidden=!!end&&end.getBoundingClientRect().bottom<phone.getBoundingClientRect().top+40;}
+let resumedReadingProgress=null;
+function readingProgressFraction(){
+ const p=position();if(resumedReadingProgress&&resumedReadingProgress.mode===recap&&Math.abs(p.distance-resumedReadingProgress.distance)<.5)return resumedReadingProgress.fraction;
+ resumedReadingProgress=null;return Math.max(0,Math.min(1,.34+p.distance/Math.max(1,p.total)*.66));
+}
+function resumeReadingProgress(fraction){
+ fraction=Math.max(0,Math.min(1,fraction));seek(Math.max(0,(fraction-.34)/.66)*position().total);
+ resumedReadingProgress={fraction,mode:recap,distance:position().distance};updateProgress();
+}
+function updateProgress(){const p=position(),fraction=p.distance/Math.max(1,p.total),bookFraction=readingProgressFraction();$('#seek').value=Math.round(bookFraction*10000);$('#progress').style.setProperty('--value',(bookFraction*100)+'%');$('#percent').textContent=Math.round(bookFraction*100)+'% книги';$('#pagesLeft').textContent='ещё '+Math.max(0,Math.ceil(8*(1-fraction)))+' стр';$('#sceneLeft').textContent=Math.max(0,Math.ceil(3*(1-fraction)));$('#rewind').disabled=p.distance<1;const end=readingSections().at(-1);$('.progress-area').hidden=!!end&&end.getBoundingClientRect().bottom<phone.getBoundingClientRect().top+40;}
 $('#seek').oninput=e=>seek(Math.max(0,(Number(e.target.value)/10000-.34)/.66)*position().total);
 document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{const was=b.getAttribute('aria-checked')==='true';document.querySelectorAll('.choice').forEach(x=>x.setAttribute('aria-checked','false'));b.setAttribute('aria-checked',String(!was));});
 document.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.classList.toggle('saved',on);noteSaved=on;toast(on?'Сохранено в Конспект':'Сохранение отменено');});
