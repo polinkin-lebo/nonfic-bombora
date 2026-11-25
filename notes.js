@@ -71,11 +71,11 @@ function restoreNoteView(state){
  if(state.inset)phone.style.setProperty('--reading-inset',state.inset);else phone.style.removeProperty('--reading-inset');
  $('#status').setAttribute('aria-hidden',String(state.hidden));programScroll(state.scroll);updateAudio();
 }
-function openNote(record=null,selection=null){
+function openNote(record=null,selection=null,options={}){
  if(activeNote)return;
- const anchor=record?null:selection?.anchor||noteInsertionAnchor();if(!record&&!anchor)return;
- const view=noteViewState();closeSheet();showControls(true);
- activeNote={record,anchor,selection,view,openedScroll:sc.scrollTop,inert:[$('#header'),$('#footer'),$('#audioDock'),$('#listening'),$('#audioFullscreen')].filter(Boolean).map(element=>({element,previous:element.inert}))};noteField.value=record?record.text:'';noteKeyLayout='letters';noteShift=false;
+ const context=options.context||record?.context,anchor=record||context==='audio'?null:selection?.anchor||noteInsertionAnchor();if(!record&&!anchor&&context!=='audio')return;
+ const view=noteViewState();closeSheet();if(context!=='audio')showControls(true);
+ activeNote={record,anchor,selection,context,audioMode:options.audioMode,afterEntry:options.afterEntry,view,openedScroll:sc.scrollTop,inert:[$('#header'),$('#footer'),$('#audioDock'),$('#listening'),$('#audioFullscreen')].filter(Boolean).map(element=>({element,previous:element.inert}))};noteField.value=record?record.text:'';noteKeyLayout='letters';noteShift=false;
  noteWorkspace.setAttribute('aria-label',record?'Редактирование заметки':'Создание заметки');noteWorkspace.hidden=false;phone.classList.add('note-editing');
  for(const {element} of activeNote.inert)element.inert=true;
  if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();
@@ -83,7 +83,7 @@ function openNote(record=null,selection=null){
 }
 function closeNote(){
  const session=activeNote;if(!session)return null;
- if(Math.abs(sc.scrollTop-session.openedScroll)>1){const inset=parseFloat(getComputedStyle(recap?$('#feed'):$('#original')).paddingTop);session.view.scroll=Math.max(0,sc.scrollTop+session.view.readingInset-inset);if(!session.record&&!session.selection)session.anchor=noteInsertionAnchor();}
+ if(session.context!=='audio'&&Math.abs(sc.scrollTop-session.openedScroll)>1){const inset=parseFloat(getComputedStyle(recap?$('#feed'):$('#original')).paddingTop);session.view.scroll=Math.max(0,sc.scrollTop+session.view.readingInset-inset);if(!session.record&&!session.selection)session.anchor=noteInsertionAnchor();}
  activeNote=null;noteField.blur();noteWorkspace.hidden=true;phone.classList.remove('note-editing');
  for(const {element,previous} of session.inert)element.inert=previous;
  restoreNoteView(session.view);if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();return session;
@@ -127,6 +127,7 @@ function saveNote({keepView=false}={}){
  const value=noteField.value.trim();if(!activeNote||!value)return;
  const session=closeNote();let record=session.record;
  if(record){record.text=value;if(record.onSave)record.onSave(value);else record.block.querySelector('.note-copy').textContent=value;}
+ else if(session.context==='audio'){record=createAudioNoteRecord(session,value);}
  else {record={id:'reader-note-'+(++noteSequence),text:value,mode:recap,selection:session.selection?{mode:session.selection.mode,start:session.selection.start,end:session.selection.end}:null};noteRecords.set(record.id,record);insertNoteBlock(session.anchor,makeNoteBlock(record));}
  if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();
  noteSaved=true;updateProgress();if(keepView)return;if(record.context==='audio'){record.focusAfterSave?.focus({preventScroll:true});return;}
@@ -134,7 +135,7 @@ function saveNote({keepView=false}={}){
  programScroll(sc.scrollTop+(top-phone.getBoundingClientRect().top)/zoom-300);
  record.block.querySelector('.note-edit').focus({preventScroll:true});
 }
-$('#noteConfirm').onclick=saveNote;$('#noteCancel').onclick=()=>{const session=closeNote();if(session)(session.record?.focusAfterSave||$('#notes')).focus({preventScroll:true});};
+$('#noteConfirm').onclick=saveNote;$('#noteCancel').onclick=()=>{const session=closeNote();if(session)(session.record?.focusAfterSave||(session.context==='audio'?$('#listeningNotes'):$('#notes'))).focus({preventScroll:true});};
 $('#notes').setAttribute('aria-label','Создать заметку');$('#notes').onclick=()=>openNote();
 // A background tap finishes editing; dragging or scrolling the book keeps it open.
 let outsideNoteGesture=null;

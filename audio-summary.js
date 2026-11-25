@@ -14,7 +14,7 @@ const audioSeedNotes=[
  {text:'Перед оформлением подписки запишу два критерия: какой формат я действительно использую и сколько готов за него платить.\n\nПосле выбора вернусь к записи и проверю, опирался ли я на эти критерии. Если решение изменилось, попробую назвать конкретную причину, а не ограничиваться ощущением выгоды.'}
 ];
 let audioDeckIndex=0,audioNoteIndex=0,audioDeckBuilt=false,audioFullFocus=null,audioFullInert=[];
-const audioSourceObservers=[];
+const audioSourceObservers=[];let audioPreviewObserver=null;
 const audioNotes=()=>[...audioSeedNotes,...noteRecords.values()];
 function appendAudioExample(container,label){const extra=AUDIO_EXAMPLES[label];if(!extra)return;const section=document.createElement('section');section.className='audio-example-copy';const title=document.createElement('h3');title.textContent=extra.title;section.append(title);for(const text of extra.paragraphs){const p=document.createElement('p');p.textContent=text;section.append(p);}container.append(section);}
 function cloneAudioBlock(entry,fullscreen){
@@ -77,13 +77,14 @@ function refreshAudioNotes(){document.querySelectorAll('.audio-note-stack').forE
 function audioPage(entry,index,fullscreen){
  const page=document.createElement('article');page.className=fullscreen?'audio-full-page':'audio-summary-card';page.dataset.audioCard=index;page.dataset.kind=entry.kind;page.setAttribute('aria-label',entry.label);
  const content=document.createElement('div');content.className='audio-card-content';page.append(content);
- if(entry.kind==='notes'){content.classList.add('audio-note-stack');renderAudioNoteStack(content,fullscreen);}
+ if(entry.kind==='audio-note'){renderCreatedAudioNote(content,entry.record,fullscreen);}
+ else if(entry.kind==='notes'){content.classList.add('audio-note-stack');renderAudioNoteStack(content,fullscreen);}
  else {page.tabIndex=0;page.setAttribute('aria-haspopup','dialog');content.append(cloneAudioBlock(entry,fullscreen));if(!fullscreen){page.addEventListener('click',e=>{if(e.target.closest('button,a,input,textarea'))return;openAudioFullscreen(index);});page.addEventListener('keydown',e=>{if(e.target===page&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openAudioFullscreen(index);}});}}
  if(!fullscreen){
   page.tabIndex=0;page.setAttribute('aria-haspopup','dialog');
   page.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openAudioFullscreen(index);},true);
   page.addEventListener('keydown',e=>{if(e.target===page&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();openAudioFullscreen(index);}},true);
-  if(['comparison','video','coffee','quotes','memos'].includes(entry.kind)){
+  if(['comparison','video','coffee','quotes','memos','audio-note'].includes(entry.kind)){
    const overlay=document.createElement('div');overlay.className='audio-preview-overlay';
    const expand=document.createElement('button');expand.className='audio-preview-open';expand.textContent='Смотреть полностью';expand.setAttribute('aria-label','Смотреть полностью: '+entry.label);overlay.append(expand);page.append(overlay);
   }
@@ -99,9 +100,10 @@ function buildAudioDeck(){
  add('4698:7240','Цитаты из главы','quotes');add('4698:7248','Интересно запомнить','memos');
  add('4698:7277','Три главные мысли','takeaways');audioDeckEntries.push({source:document.getElementById('s-4698:7290'),label:'Сохранить главу в Конспект',kind:'save'});
 
+ if(typeof addAudioNoteEntries==='function')addAudioNoteEntries();
  audioDeckEntries.forEach((entry,i)=>audioDeck.append(audioPage(entry,i,false)));
- const previews=new ResizeObserver(refreshAudioPreviews);audioDeck.querySelectorAll('.audio-card-content>.card').forEach(card=>previews.observe(card));document.fonts.ready.then(refreshAudioPreviews);requestAnimationFrame(refreshAudioPreviews);
- attachAudioPaging(audioDeck,false);
+ if(audioPreviewObserver)audioPreviewObserver.disconnect();const previews=audioPreviewObserver=new ResizeObserver(refreshAudioPreviews);audioDeck.querySelectorAll('.audio-card-content>.card').forEach(card=>previews.observe(card));document.fonts.ready.then(refreshAudioPreviews);requestAnimationFrame(refreshAudioPreviews);
+ if(!audioDeck.dataset.pagingAttached){attachAudioPaging(audioDeck,false);audioDeck.dataset.pagingAttached='true';}
 }
 function audioPagingStep(view,fullscreen){const [first,second]=view.children;return second?second.offsetLeft-first.offsetLeft:fullscreen?363:312;}
 function attachAudioPaging(view,fullscreen){

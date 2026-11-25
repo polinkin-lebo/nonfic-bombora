@@ -176,3 +176,19 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 
 /* Fill the space formerly reserved for the simulated home indicator. */
 #footer{bottom:0;padding-bottom:20px}
+/* Five-button audio toolbar and a cover/notes lane shared by both audio modes. */
+#listening{bottom:0;padding-bottom:16px}
+.listening-toolbar{gap:0;justify-content:space-between}.listening-toolbar .primary{padding:0 16px;min-width:79px}
+#listeningBookmark[aria-pressed=true]{border-radius:50%;background:var(--soft)}
+.listening-cover{border-radius:16px}.listening-cover>img{left:0}
+.listening-cover-stack{height:315px}
+#listeningRemaining{flex:none;min-height:17px;width:100%;margin:0 0 10px}
+#audioBookDeck{position:relative;display:flex;align-items:center;gap:12px;width:375px;height:100%;min-height:315px;overflow-x:auto;overflow-y:hidden;padding:0 16px 0 30px;scroll-snap-type:x mandatory;scroll-padding-left:30px;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y}
+#audioBookDeck::-webkit-scrollbar{display:none}#audioBookDeck>.listening-cover-stack{scroll-snap-align:start}
+.audio-book-note{flex:0 0 300px;width:300px;height:315px;border-radius:16px;background:var(--menu-bg);scroll-snap-align:start;overflow-y:auto;scrollbar-width:none}
+.audio-created-note{position:relative;width:100%;min-height:100%;padding:16px;border-radius:16px;background:var(--menu-bg)}
+.audio-created-note .note-label{padding:0 24px;margin-bottom:12px}.audio-created-note .note-copy{white-space:pre-wrap}
+.audio-full-page .full-audio-note{min-height:724px;padding:48px 20px 24px}
+#audioBookDeck.dragging{scroll-snap-type:none;cursor:grabbing}#audioBookDeck.dragging *{user-select:none!important}
+
+.audio-full-page .audio-created-note>.note-edit{right:44px}
