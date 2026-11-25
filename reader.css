@@ -114,3 +114,12 @@
 .audio-summary-card.preview-clipped[data-kind=notes] .note-copy{-webkit-mask-image:linear-gradient(to bottom,#000 0px,#000 120px,transparent 198px);mask-image:linear-gradient(to bottom,#000 0px,#000 120px,transparent 198px)}
 .audio-preview-open{position:absolute;bottom:0;left:0;width:100%;height:28px;padding:4px 12px;color:var(--ink);font:500 12px/16px YS,sans-serif;letter-spacing:.14px;text-align:center;border-radius:100px}
 .audio-preview-open:hover,.audio-preview-open:focus-visible{background:var(--soft)}
+/* Opaque surfaces from the updated Figma menu-bg token; nested surfaces keep elements5. */
+#phone{--menu-bg:#e2dcc5}
+.inset-section>.card,.carousel-section>.card,.note-card,.audio-full-page,.audio-notes-empty{background:var(--menu-bg)}
+.audio-summary-card>.audio-card-content{background:var(--menu-bg)}
+.audio-note-front{background:var(--menu-bg)}
+#deletionNotice{position:absolute;z-index:70;left:12px;right:12px;bottom:20px;height:48px;display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:var(--menu-bg);color:var(--ink);opacity:0;pointer-events:none;transition:opacity .18s ease;--timer-fill:0deg}
+#deletionNotice.on{opacity:1}.deletion-message{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:400 14px/17px YS;letter-spacing:.28px}
+.deletion-countdown{position:relative;flex:0 0 24px;width:24px;height:24px;display:grid;place-items:center}.deletion-countdown>img{position:absolute;inset:0;width:24px;height:24px}.deletion-countdown>i{position:absolute;inset:3px;border-radius:50%;background:conic-gradient(color-mix(in srgb,var(--ink) 22%,transparent) var(--timer-fill),transparent 0deg)}.deletion-countdown>b{position:relative;font:500 14px/17px YS;letter-spacing:.14px}
+#undoNoteDeletion{height:32px;flex:none;padding:0 16px;border-radius:1000px;font:500 14px/17px YS;letter-spacing:.14px}

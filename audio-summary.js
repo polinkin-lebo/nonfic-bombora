@@ -47,7 +47,7 @@ function renderAudioNoteStack(container,fullscreen){
   e.stopPropagation();const original=audioNotes()[audioNoteIndex],button=e.currentTarget;
   const record={text:original.text,block:front,context:'audio',focusAfterSave:button};record.onSave=value=>{original.text=value;if(original.block)original.block.querySelector('.note-copy').textContent=value;refreshAudioNotes();record.focusAfterSave=container.querySelector('.note-edit');};openNote(record);
  };
- front.querySelector('.note-delete').onclick=e=>{e.stopPropagation();const original=audioNotes()[audioNoteIndex],index=audioSeedNotes.indexOf(original);if(index>=0){audioSeedNotes.splice(index,1);refreshAudioNotes();toast('Заметка удалена');}else deleteReaderNote(original);};
+ front.querySelector('.note-delete').onclick=e=>{e.stopPropagation();const original=audioNotes()[audioNoteIndex],index=audioSeedNotes.indexOf(original);if(index>=0){audioSeedNotes.splice(index,1);refreshAudioNotes();notifyNoteDeleted(()=>{audioSeedNotes.splice(index,0,original);audioNoteIndex=index;refreshAudioNotes();});}else deleteReaderNote(original);};
 }
 function refreshAudioPreviews(){
  audioDeck.querySelectorAll('.audio-summary-card').forEach(page=>{

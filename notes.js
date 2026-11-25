@@ -104,7 +104,9 @@ function makeNoteBlock(record){
 }
 function deleteReaderNote(record){
  const block=record.block;if(!block?.isConnected)return;
- const previous=block.previousElementSibling,next=block.nextElementSibling,anchor=next?.querySelector('p'),zoom=phone.getBoundingClientRect().height/812,top=anchor?.getBoundingClientRect().top;
+ const parent=block.parentElement,previous=block.previousElementSibling,next=block.nextElementSibling,anchor=next?.querySelector('p'),zoom=phone.getBoundingClientRect().height/812,top=anchor?.getBoundingClientRect().top;
+ const join=previous?.matches('.reader-section')&&next?.matches('.reader-section[data-note-continuation]')?{paragraph:previous.lastElementChild,offset:previous.lastElementChild.textContent.length}:null;
+ const recordIndex=[...noteRecords.keys()].indexOf(record.id);
  block.remove();if(record.id)noteRecords.delete(record.id);
  if(previous?.matches('.reader-section')&&next?.matches('.reader-section[data-note-continuation]')){
   const first=next.firstElementChild;
@@ -112,7 +114,12 @@ function deleteReaderNote(record){
   previous.append(...next.childNodes);next.remove();
  }
  if(anchor?.isConnected)programScroll(sc.scrollTop+(anchor.getBoundingClientRect().top-top)/zoom);else updateProgress();
- if(typeof refreshAudioNotes==='function')refreshAudioNotes();toast('Заметка удалена');
+ if(typeof refreshAudioNotes==='function')refreshAudioNotes();
+ notifyNoteDeleted(()=>{
+  if(join?.paragraph.isConnected){join.offset=Math.min(join.offset,join.paragraph.textContent.length);insertNoteBlock(join,block);}else parent.insertBefore(block,next?.parentElement===parent?next:null);
+  if(record.id){const entries=[...noteRecords.entries()];entries.splice(Math.max(0,recordIndex),0,[record.id,record]);noteRecords.clear();for(const [id,value] of entries)noteRecords.set(id,value);}
+  updateProgress();if(typeof refreshAudioNotes==='function')refreshAudioNotes();
+ });
 }
 function saveNote({keepView=false}={}){
  const value=noteField.value.trim();if(!activeNote||!value)return;
@@ -134,7 +141,7 @@ document.addEventListener('pointermove',e=>{if(outsideNoteGesture&&Math.hypot(e.
 document.addEventListener('pointercancel',()=>outsideNoteGesture=null,true);
 document.addEventListener('click',e=>{
  const gesture=outsideNoteGesture;outsideNoteGesture=null;
- if(!activeNote||!gesture||gesture.moved||insideNoteEditor(e.target)||Math.abs(sc.scrollTop-gesture.scroll)>2)return;
+ if(!activeNote||!gesture||gesture.moved||insideNoteEditor(e.target)||e.target.closest('#deletionNotice')||Math.abs(sc.scrollTop-gesture.scroll)>2)return;
  e.preventDefault();e.stopImmediatePropagation();
  if(noteField.value.trim())saveNote({keepView:true});else closeNote();
 },true);
