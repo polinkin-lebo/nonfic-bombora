@@ -9,6 +9,7 @@ function positionDeletionNotice(){
  const frame=phone.getBoundingClientRect(),zoom=frame.height/812;let edge=frame.bottom;
  const use=element=>{if(!element||element.hidden)return;const r=element.getBoundingClientRect();if(r.height>0&&r.top>=frame.top&&r.top<edge)edge=r.top;};
  use($('#sheet'));
+ if(!$('#originalAssist')?.hidden&&phone.classList.contains('original-density-open'))use($('#originalDensity'));
  if(!$('#noteWorkspace')?.hidden)use($('#noteKeyboard'));
  if(phone.classList.contains('listening-mode')){if($('#audioFullscreen')?.hidden)use($('.listening-actions'));}
  else if(!phone.classList.contains('hidden-controls')&&!phone.classList.contains('initial-state'))use($('#footer'));

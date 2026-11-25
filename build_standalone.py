@@ -7,7 +7,7 @@ def uri(path):
     return 'data:' + mime + ';base64,' + base64.b64encode(path.read_bytes()).decode()
 
 html = (root / 'index.html').read_text()
-for name in ['reader.css', 'data.js', 'summary-extra.js', 'original.js', 'carousels.js', 'reader.js', 'notifications.js', 'listening.js', 'notes.js', 'selection.js', 'audio-summary.js']:
+for name in ['reader.css', 'data.js', 'summary-extra.js', 'original.js', 'carousels.js', 'reader.js', 'notifications.js', 'listening.js', 'notes.js', 'selection.js', 'original-assist.js', 'audio-summary.js']:
     digest = hashlib.sha256((root / name).read_bytes()).hexdigest()[:10]
     html = re.sub(r'(?<=")' + re.escape(name) + r'(?:\?v=[^"]*)?(?=")', name + '?v=' + digest, html)
 (root / 'index.html').write_text(html)
@@ -15,7 +15,7 @@ standalone = html
 css = (root / 'reader.css').read_text()
 css = re.sub(r"url\('([^']+)'\)", lambda m: "url('" + uri(root / m[1]) + "')", css)
 standalone = re.sub(r'<link rel="stylesheet" href="reader.css(?:\?[^"]*)?">', lambda m: '<style>' + css + '</style>', standalone)
-for name in ['data.js', 'summary-extra.js', 'original.js', 'carousels.js', 'reader.js', 'notifications.js', 'listening.js', 'notes.js', 'selection.js', 'audio-summary.js']:
+for name in ['data.js', 'summary-extra.js', 'original.js', 'carousels.js', 'reader.js', 'notifications.js', 'listening.js', 'notes.js', 'selection.js', 'original-assist.js', 'audio-summary.js']:
     js = (root / name).read_text()
     if name == 'data.js':
         js += '\nconst ASSETS=' + json.dumps({p.name: uri(p) for p in (root / 'assets').iterdir()}) + ';'
