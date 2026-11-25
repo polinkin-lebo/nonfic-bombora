@@ -399,7 +399,8 @@ $('#noteKeyRows').addEventListener('click',e=>{
  const key=button.dataset.key;
  if(key==='shift'){if(noteKeyLayout!=='letters'){noteKeyLayout='letters';noteShift=false;}else noteShift=!noteShift;renderNoteKeyboard();}
  else if(key==='layout'){noteKeyLayout=noteKeyLayout==='numbers'?'letters':'numbers';noteShift=false;renderNoteKeyboard();}
- else {enterNoteText(key==='space'?' ':key==='return'?'\n':key);if(noteShift){noteShift=false;renderNoteKeyboard();}}
+ else if(key==='return')saveNote();
+ else {enterNoteText(key==='space'?' ':key);if(noteShift){noteShift=false;renderNoteKeyboard();}}
 });
 $('#noteEmoji').onpointerdown=e=>e.preventDefault();$('#noteEmoji').onclick=()=>{noteKeyLayout=noteKeyLayout==='emoji'?'letters':'emoji';renderNoteKeyboard();noteField.focus({preventScroll:true});};
 noteField.addEventListener('input',resizeNoteField);
@@ -499,7 +500,7 @@ document.addEventListener('click',e=>{
  e.preventDefault();e.stopImmediatePropagation();
  if(noteField.value.trim())saveNote({keepView:true});else closeNote();
 },true);
-document.addEventListener('keydown',e=>{if(!activeNote)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();$('#noteCancel').click();}else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();saveNote();}},true);
+document.addEventListener('keydown',e=>{if(!activeNote||e.isComposing)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();$('#noteCancel').click();}else if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();e.stopImmediatePropagation();saveNote();}},true);
 // The existing example note uses the same editor rather than a second input scenario.
 const exampleNote=$('#personalNote');exampleNote.removeAttribute('contenteditable');exampleNote.removeAttribute('role');exampleNote.removeAttribute('aria-label');
 const exampleRecord={text:exampleNote.textContent,block:exampleNote.parentElement};exampleNote.classList.add('note-copy');
