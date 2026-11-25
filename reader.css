@@ -173,3 +173,6 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 .audio-grouped-items .quote-text,.audio-grouped-items .eyebrow,.audio-grouped-items .source-link{width:auto;max-width:100%;white-space:normal}
 .audio-grouped-items .quote-text{margin:12px 0}.audio-grouped-items .memo h3{font:500 18px/21.6px Books;margin:0 0 12px}
 .audio-summary-card[data-kind=save] .card{justify-content:center;gap:16px}.audio-summary-card[data-kind=save] .primary{align-self:center;width:172px}.audio-summary-card[data-kind=save] .card>p{font:16px/19.2px YS}
+
+/* Fill the space formerly reserved for the simulated home indicator. */
+#footer{bottom:0;padding-bottom:20px}
