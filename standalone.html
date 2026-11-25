@@ -214,6 +214,14 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 #feed>.inset-section,#original>.inset-section{padding-left:16px;padding-right:16px}
 #feed>.carousel-section>.card,#original>.carousel-section>.card{margin-left:16px;margin-right:16px}
 #feed>.original-inset,#original>.original-inset{margin-left:16px;margin-right:16px}
+
+/* Expanded player cards, Figma 4729:17307: fixed save action below the scroll area. */
+#audioFullPages{top:40px;bottom:116px}
+#audioFullClose{top:48px}
+.audio-full-page .audio-card-content>.card,.audio-full-page .audio-note-stack,.audio-full-page .audio-note-front,.audio-full-page .full-audio-note{min-height:656px}
+#audioFullSaveBar{position:absolute;left:0;right:0;bottom:0;height:100px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 0 20px;background:var(--bg)}
+#audioFullSave{flex:none;width:172px;height:40px;min-height:40px;margin:0;padding:0 16px;font:500 14px/18px YS;letter-spacing:.14px;color:var(--bg)}
+#audioFullSaveBar p{margin:0;width:100%;text-align:center;color:var(--muted);font:400 12px/16px YS}
 </style>
 <main id="shell"><div id="phone" class="initial-state">
 <div id="scroll" tabindex="0" aria-label="Текст книги"><article id="feed"></article><article id="original" hidden></article></div>
@@ -822,7 +830,7 @@ const AUDIO_EXAMPLES={
 const audioDeck=document.createElement('div');audioDeck.id='audioSummaryDeck';audioDeck.hidden=true;audioDeck.setAttribute('role','region');audioDeck.setAttribute('aria-label','Интерактивные блоки конспекта');audioDeck.tabIndex=0;
 $('.listening-cover-area').append(audioDeck);
 const audioFullscreen=document.createElement('section');audioFullscreen.id='audioFullscreen';audioFullscreen.hidden=true;audioFullscreen.setAttribute('role','dialog');audioFullscreen.setAttribute('aria-modal','true');audioFullscreen.setAttribute('aria-label','Блоки конспекта на весь экран');
-audioFullscreen.innerHTML='<div class="audio-full-status"><span>05:13</span><img src="'+asset('f3b08.svg')+'" alt="Сеть, Wi-Fi, батарея"></div><div id="audioFullPages" role="region" aria-label="Полноэкранные блоки конспекта" tabindex="0"></div><button id="audioFullClose" aria-label="Закрыть полноэкранный блок"><span class="note-glyph" aria-hidden="true" style="--note-glyph:url('+asset('note-close.svg')+')"></span></button><i class="audio-full-home" aria-hidden="true"></i>';
+audioFullscreen.innerHTML='<div class="audio-full-status"><span>05:13</span><img src="'+asset('f3b08.svg')+'" alt="Сеть, Wi-Fi, батарея"></div><div id="audioFullPages" role="region" aria-label="Полноэкранные блоки конспекта" tabindex="0"></div><button id="audioFullClose" aria-label="Закрыть полноэкранный блок"><span class="note-glyph" aria-hidden="true" style="--note-glyph:url('+asset('note-close.svg')+')"></span></button><div id="audioFullSaveBar"><button id="audioFullSave" class="primary" aria-pressed="false">Сохранить конспект</button><p>Соберем эту главу в конспект со всеми заметками,<br>цитатами и личными дополнениями</p></div>';
 phone.append(audioFullscreen);
 const audioFullPages=$('#audioFullPages');
 const audioDeckEntries=[];
@@ -986,6 +994,10 @@ function closeAudioFullscreen(){
  audioFullPages.replaceChildren();audioDeck.scrollLeft=audioDeckIndex*312;if(audioFullFocus?.isConnected)audioFullFocus.focus({preventScroll:true});
 }
 $('#audioFullClose').onclick=closeAudioFullscreen;
+const fullSaveSource=document.querySelector('[data-save="chapter"]');
+function syncAudioFullSave(){const saved=fullSaveSource.getAttribute('aria-pressed')==='true';$('#audioFullSave').setAttribute('aria-pressed',String(saved));$('#audioFullSave').classList.toggle('saved',saved);}
+$('#audioFullSave').onclick=()=>{fullSaveSource.click();syncAudioFullSave();};
+new MutationObserver(syncAudioFullSave).observe(fullSaveSource,{attributes:true,attributeFilter:['aria-pressed']});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!audioFullscreen.hidden&&$('#sheet').hidden){e.preventDefault();closeAudioFullscreen();}});
 const updateAudioPlayer=updateListening;
 updateListening=function(){updateAudioPlayer();listeningScreen.classList.toggle('summary-audio',recap);$('.listening-cover-stack').hidden=recap;audioDeck.hidden=!recap;if(recap&&listeningMode){buildAudioDeck();}else if(!recap)closeAudioFullscreen();};

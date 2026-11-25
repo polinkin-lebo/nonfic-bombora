@@ -3,7 +3,7 @@
 const audioDeck=document.createElement('div');audioDeck.id='audioSummaryDeck';audioDeck.hidden=true;audioDeck.setAttribute('role','region');audioDeck.setAttribute('aria-label','Интерактивные блоки конспекта');audioDeck.tabIndex=0;
 $('.listening-cover-area').append(audioDeck);
 const audioFullscreen=document.createElement('section');audioFullscreen.id='audioFullscreen';audioFullscreen.hidden=true;audioFullscreen.setAttribute('role','dialog');audioFullscreen.setAttribute('aria-modal','true');audioFullscreen.setAttribute('aria-label','Блоки конспекта на весь экран');
-audioFullscreen.innerHTML='<div class="audio-full-status"><span>05:13</span><img src="'+asset('f3b08.svg')+'" alt="Сеть, Wi-Fi, батарея"></div><div id="audioFullPages" role="region" aria-label="Полноэкранные блоки конспекта" tabindex="0"></div><button id="audioFullClose" aria-label="Закрыть полноэкранный блок"><span class="note-glyph" aria-hidden="true" style="--note-glyph:url('+asset('note-close.svg')+')"></span></button><i class="audio-full-home" aria-hidden="true"></i>';
+audioFullscreen.innerHTML='<div class="audio-full-status"><span>05:13</span><img src="'+asset('f3b08.svg')+'" alt="Сеть, Wi-Fi, батарея"></div><div id="audioFullPages" role="region" aria-label="Полноэкранные блоки конспекта" tabindex="0"></div><button id="audioFullClose" aria-label="Закрыть полноэкранный блок"><span class="note-glyph" aria-hidden="true" style="--note-glyph:url('+asset('note-close.svg')+')"></span></button><div id="audioFullSaveBar"><button id="audioFullSave" class="primary" aria-pressed="false">Сохранить конспект</button><p>Соберем эту главу в конспект со всеми заметками,<br>цитатами и личными дополнениями</p></div>';
 phone.append(audioFullscreen);
 const audioFullPages=$('#audioFullPages');
 const audioDeckEntries=[];
@@ -167,6 +167,10 @@ function closeAudioFullscreen(){
  audioFullPages.replaceChildren();audioDeck.scrollLeft=audioDeckIndex*312;if(audioFullFocus?.isConnected)audioFullFocus.focus({preventScroll:true});
 }
 $('#audioFullClose').onclick=closeAudioFullscreen;
+const fullSaveSource=document.querySelector('[data-save="chapter"]');
+function syncAudioFullSave(){const saved=fullSaveSource.getAttribute('aria-pressed')==='true';$('#audioFullSave').setAttribute('aria-pressed',String(saved));$('#audioFullSave').classList.toggle('saved',saved);}
+$('#audioFullSave').onclick=()=>{fullSaveSource.click();syncAudioFullSave();};
+new MutationObserver(syncAudioFullSave).observe(fullSaveSource,{attributes:true,attributeFilter:['aria-pressed']});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!audioFullscreen.hidden&&$('#sheet').hidden){e.preventDefault();closeAudioFullscreen();}});
 const updateAudioPlayer=updateListening;
 updateListening=function(){updateAudioPlayer();listeningScreen.classList.toggle('summary-audio',recap);$('.listening-cover-stack').hidden=recap;audioDeck.hidden=!recap;if(recap&&listeningMode){buildAudioDeck();}else if(!recap)closeAudioFullscreen();};

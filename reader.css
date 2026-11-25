@@ -213,3 +213,11 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 #feed>.inset-section,#original>.inset-section{padding-left:16px;padding-right:16px}
 #feed>.carousel-section>.card,#original>.carousel-section>.card{margin-left:16px;margin-right:16px}
 #feed>.original-inset,#original>.original-inset{margin-left:16px;margin-right:16px}
+
+/* Expanded player cards, Figma 4729:17307: fixed save action below the scroll area. */
+#audioFullPages{top:40px;bottom:116px}
+#audioFullClose{top:48px}
+.audio-full-page .audio-card-content>.card,.audio-full-page .audio-note-stack,.audio-full-page .audio-note-front,.audio-full-page .full-audio-note{min-height:656px}
+#audioFullSaveBar{position:absolute;left:0;right:0;bottom:0;height:100px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 0 20px;background:var(--bg)}
+#audioFullSave{flex:none;width:172px;height:40px;min-height:40px;margin:0;padding:0 16px;font:500 14px/18px YS;letter-spacing:.14px;color:var(--bg)}
+#audioFullSaveBar p{margin:0;width:100%;text-align:center;color:var(--muted);font:400 12px/16px YS}
