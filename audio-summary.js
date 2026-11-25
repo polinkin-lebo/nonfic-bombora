@@ -70,7 +70,9 @@ function renderAudioNoteStack(container,fullscreen){
 function refreshAudioPreviews(){
  audioDeck.querySelectorAll('.audio-summary-card').forEach(page=>{
   const content=page.querySelector('.audio-card-content'),body=page.dataset.kind==='notes'?page.querySelector('.audio-note-front'):content.firstElementChild;
-  page.classList.toggle('preview-clipped',!!body&&(page.dataset.kind==='notes'?body.scrollHeight>body.clientHeight+2:body.scrollHeight>content.clientHeight+2));
+  const clipped=!!body&&(page.dataset.kind==='notes'?body.scrollHeight>body.clientHeight+2:body.scrollHeight>content.clientHeight+2);
+  page.classList.toggle('preview-clipped',clipped);
+  if(['notes','audio-note'].includes(page.dataset.kind)){const overlay=page.querySelector('.audio-preview-overlay');if(overlay)overlay.hidden=!clipped;}
  });
 }
 function refreshAudioNotes(){document.querySelectorAll('.audio-note-stack').forEach(n=>renderAudioNoteStack(n,n.closest('#audioFullPages')!==null));requestAnimationFrame(refreshAudioPreviews);}
@@ -84,8 +86,8 @@ function audioPage(entry,index,fullscreen){
   page.tabIndex=0;page.setAttribute('aria-haspopup','dialog');
   page.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openAudioFullscreen(index);},true);
   page.addEventListener('keydown',e=>{if(e.target===page&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();openAudioFullscreen(index);}},true);
-  if(['comparison','video','coffee','quotes','memos','audio-note'].includes(entry.kind)){
-   const overlay=document.createElement('div');overlay.className='audio-preview-overlay';
+  if(['comparison','video','coffee','quotes','memos','notes','audio-note'].includes(entry.kind)){
+   const overlay=document.createElement('div');overlay.className='audio-preview-overlay';if(['notes','audio-note'].includes(entry.kind))overlay.hidden=true;
    const expand=document.createElement('button');expand.className='audio-preview-open';expand.textContent='Смотреть полностью';expand.setAttribute('aria-label','Смотреть полностью: '+entry.label);overlay.append(expand);page.append(overlay);
   }
  }
@@ -102,7 +104,7 @@ function buildAudioDeck(){
 
  if(typeof addAudioNoteEntries==='function')addAudioNoteEntries();
  audioDeckEntries.forEach((entry,i)=>audioDeck.append(audioPage(entry,i,false)));
- if(audioPreviewObserver)audioPreviewObserver.disconnect();const previews=audioPreviewObserver=new ResizeObserver(refreshAudioPreviews);audioDeck.querySelectorAll('.audio-card-content>.card').forEach(card=>previews.observe(card));document.fonts.ready.then(refreshAudioPreviews);requestAnimationFrame(refreshAudioPreviews);
+ if(audioPreviewObserver)audioPreviewObserver.disconnect();const previews=audioPreviewObserver=new ResizeObserver(refreshAudioPreviews);audioDeck.querySelectorAll('.audio-card-content,.audio-card-content>.card').forEach(card=>previews.observe(card));document.fonts.ready.then(refreshAudioPreviews);requestAnimationFrame(refreshAudioPreviews);
  if(!audioDeck.dataset.pagingAttached){attachAudioPaging(audioDeck,false);audioDeck.dataset.pagingAttached='true';}
 }
 function audioPagingStep(view,fullscreen){const [first,second]=view.children;return second?second.offsetLeft-first.offsetLeft:fullscreen?363:312;}
