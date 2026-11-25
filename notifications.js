@@ -1,5 +1,5 @@
 'use strict';
-// Timed, reversible note deletion. Figma snackbar 4719:14222.
+// Timed, reversible note deletion. Figma snackbars 4719:14222 (reader), 4728:17269 (player).
 const deletionNotice=document.createElement('div');deletionNotice.id='deletionNotice';deletionNotice.hidden=true;deletionNotice.setAttribute('role','status');deletionNotice.setAttribute('aria-live','polite');
 deletionNotice.innerHTML='<span class="deletion-countdown" aria-hidden="true"><i></i><b>4</b></span><span class="deletion-message">Ваша заметка удалена</span><button id="undoNoteDeletion">Отмена</button>';
 phone.append(deletionNotice);
@@ -11,9 +11,10 @@ function positionDeletionNotice(){
  use($('#sheet'));
  if(!$('#originalAssist')?.hidden&&phone.classList.contains('original-density-open'))use($('#originalDensity'));
  if(!$('#noteWorkspace')?.hidden)use($('#noteKeyboard'));
- if(phone.classList.contains('listening-mode')){if($('#audioFullscreen')?.hidden)use($('.listening-actions'));}
- else if(!phone.classList.contains('hidden-controls')&&!phone.classList.contains('initial-state'))use($('#footer'));
- deletionNotice.style.bottom=((frame.bottom-edge)/zoom+20)+'px';
+ const inPlayer=phone.classList.contains('listening-mode');
+ if(!inPlayer&&!phone.classList.contains('hidden-controls')&&!phone.classList.contains('initial-state'))use($('#footer'));
+ const gap=inPlayer&&edge===frame.bottom?30:20;
+ deletionNotice.style.bottom=((frame.bottom-edge)/zoom+gap)+'px';
 }
 function hideDeletionNotice(){
  cancelAnimationFrame(deletionFrame);clearTimeout(deletionHideTimer);deletionRestore=null;deletionNotice.classList.remove('on');deletionNotice.style.pointerEvents='none';
