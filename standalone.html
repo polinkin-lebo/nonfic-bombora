@@ -817,7 +817,7 @@ const AUDIO_EXAMPLES={
 const audioDeck=document.createElement('div');audioDeck.id='audioSummaryDeck';audioDeck.hidden=true;audioDeck.setAttribute('role','region');audioDeck.setAttribute('aria-label','Интерактивные блоки конспекта');audioDeck.tabIndex=0;
 $('.listening-cover-area').append(audioDeck);
 const audioFullscreen=document.createElement('section');audioFullscreen.id='audioFullscreen';audioFullscreen.hidden=true;audioFullscreen.setAttribute('role','dialog');audioFullscreen.setAttribute('aria-modal','true');audioFullscreen.setAttribute('aria-label','Блоки конспекта на весь экран');
-audioFullscreen.innerHTML='<div class="audio-full-status"><span>05:13</span><img src="'+asset('f3b08.svg')+'" alt="Сеть, Wi-Fi, батарея"></div><div id="audioFullPages" role="region" aria-label="Полноэкранные блоки конспекта" tabindex="0"></div><button id="audioFullClose" aria-label="Закрыть полноэкранный блок">'+audioImage('note-close.svg')+'</button><i class="audio-full-home" aria-hidden="true"></i>';
+audioFullscreen.innerHTML='<div class="audio-full-status"><span>05:13</span><img src="'+asset('f3b08.svg')+'" alt="Сеть, Wi-Fi, батарея"></div><div id="audioFullPages" role="region" aria-label="Полноэкранные блоки конспекта" tabindex="0"></div><button id="audioFullClose" aria-label="Закрыть полноэкранный блок"><span class="note-glyph" aria-hidden="true" style="--note-glyph:url('+asset('note-close.svg')+')"></span></button><i class="audio-full-home" aria-hidden="true"></i>';
 phone.append(audioFullscreen);
 const audioFullPages=$('#audioFullPages');
 const audioDeckEntries=[];
