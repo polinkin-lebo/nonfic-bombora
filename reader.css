@@ -71,7 +71,7 @@
 .note-keyboard-tools{position:absolute;left:31px;right:31px;top:235px;display:flex;align-items:start;justify-content:space-between}.note-keyboard-tools button{padding:0;width:27px;height:27px}.note-keyboard-tools button img{display:block;width:27px;height:27px}.note-keyboard-tools>span,.note-keyboard-tools>span img{display:block;width:19px;height:28px}.note-keyboard-indicator{position:absolute;left:120.5px;bottom:8px;width:134px;height:5px;border-radius:100px;background:#22201f}
 @media(prefers-reduced-motion:no-preference){#noteComposer{animation:note-appear .22s ease-out}#noteKeyboard{animation:keyboard-appear .22s ease-out}@keyframes note-appear{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}@keyframes keyboard-appear{from{transform:translateY(100%)}to{transform:none}}}
 /* Audio summary cards, note stack and fullscreen paging: 4711:12177 / 12428 / 12460. */
-#audioSummaryDeck{display:flex;gap:12px;width:375px;height:371px;flex:none;padding:11px 55px 28px 20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-left:20px;overscroll-behavior-x:contain;touch-action:pan-x pan-y;outline:none}
+#audioSummaryDeck{display:flex;gap:12px;width:375px;height:371px;flex:none;padding:11px 20px 28px 20px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-left:20px;overscroll-behavior-x:contain;touch-action:pan-x pan-y;outline:none}
 #audioSummaryDeck::-webkit-scrollbar,#audioFullPages::-webkit-scrollbar,.audio-full-page::-webkit-scrollbar{display:none}
 .summary-audio .listening-cover-area{padding:0;align-items:flex-start}
 .audio-summary-card{position:relative;flex:0 0 300px;width:300px;height:332px;overflow:hidden;border-radius:16px;scroll-snap-align:start;outline:none}
@@ -156,7 +156,7 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 .audio-card-content .audio-example-copy{margin-top:12px;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent);text-align:left}.audio-card-content .audio-example-copy h3{font:500 18px/23px YS;margin:0 0 14px}.audio-card-content .audio-example-copy p{font:15px/21px YS;margin:0 0 16px}.audio-card-content .audio-example-copy p:last-child{margin-bottom:0}
 
 /* Player feed 4711:12177: ten 300 x 343 previews, grouped quotes and memo cards. */
-#audioSummaryDeck{height:375px;padding:16px 55px 16px 20px}.audio-summary-card{height:343px}
+#audioSummaryDeck{height:375px;padding:16px 20px 16px 20px}.audio-summary-card{height:343px}
 .audio-summary-card>.audio-card-content{height:343px;background:var(--menu-bg)}
 .audio-summary-card.preview-clipped .audio-card-content>.card,.audio-summary-card.preview-clipped .note-copy{mask-image:none!important;-webkit-mask-image:none!important}
 .audio-preview-overlay{position:absolute;left:0;right:0;bottom:0;height:136px;border-radius:16px;background:linear-gradient(to bottom,color-mix(in srgb,var(--menu-bg) 0%,transparent),var(--menu-bg) 60.03%);pointer-events:none}
