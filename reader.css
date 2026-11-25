@@ -206,4 +206,5 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 #footer .progress-area[hidden]{display:flex!important;visibility:hidden}
 
 /* Final audio card matches the save-summary design. */
-.audio-summary-card[data-kind=save] .card>p{color:var(--ink)}
+.audio-summary-card[data-kind=save] .card>p{color:var(--ink);width:100%;max-width:100%}
+.audio-summary-card[data-kind=save] .primary{margin:0}
