@@ -8,10 +8,10 @@ phone.append(audioFullscreen);
 const audioFullPages=$('#audioFullPages');
 const audioDeckEntries=[];
 const audioSeedNotes=[
- {text:'Заметил, что ищу выгодный тариф раньше, чем понимаю, нужен ли мне сам продукт. Сначала определю задачу.'},
- {text:'Если убрать средний вариант, мой выбор останется прежним? Проверю это перед следующей покупкой.'},
- {text:'«Больше за те же деньги» ещё не значит «лучше для меня». Ненужные возможности тоже могут отвлекать.'},
- {text:'Перед оформлением подписки запишу два критерия: какой формат я действительно использую и сколько готов за него платить.'}
+ {text:'Заметил, что ищу выгодный тариф раньше, чем понимаю, нужен ли мне сам продукт. Сначала определю задачу.\n\nНапример, для чтения в дороге мне важнее удобный электронный формат, чем количество возможностей в комплекте. В следующий раз запишу свой критерий до того, как открою сравнение тарифов.'},
+ {text:'Если убрать средний вариант, мой выбор останется прежним? Проверю это перед следующей покупкой.\n\nПопробую мысленно закрыть предложение, которое использую как мерку, и заново описать оставшиеся варианты. Интересно, сохранится ли причина, по которой один из них казался очевидным.'},
+ {text:'«Больше за те же деньги» ещё не значит «лучше для меня». Ненужные возможности тоже могут отвлекать.\n\nЕсли я не пользуюсь дополнительной функцией, её наличие не обязательно решает мою задачу. Хочу научиться отличать привлекательное сравнение от того, чем действительно буду пользоваться.'},
+ {text:'Перед оформлением подписки запишу два критерия: какой формат я действительно использую и сколько готов за него платить.\n\nПосле выбора вернусь к записи и проверю, опирался ли я на эти критерии. Если решение изменилось, попробую назвать конкретную причину, а не ограничиваться ощущением выгоды.'}
 ];
 let audioDeckIndex=0,audioNoteIndex=0,audioDeckBuilt=false,audioFullFocus=null,audioFullInert=[];
 const audioSourceObservers=[];
@@ -22,6 +22,7 @@ function cloneAudioBlock(entry,fullscreen){
   const original=originals[i];copy.removeAttribute('id');copy.removeAttribute('tabindex');
   if(original.matches('button,a'))copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();original.click();if(original.matches('a[href^="#original"]'))returnToReading({keepReadingPosition:true});});
  });
+ const extra=AUDIO_EXAMPLES[entry.label];if(extra){const section=document.createElement('section');section.className='audio-example-copy';const title=document.createElement('h3');title.textContent=extra.title;section.append(title);for(const text of extra.paragraphs){const p=document.createElement('p');p.textContent=text;section.append(p);}clone.append(section);}
  clone.classList.add('card');
  if(entry.kind==='comparison')clone.classList.add('audio-comparison');
  if(entry.kind==='quote')clone.classList.add('audio-quote-card');
@@ -78,9 +79,10 @@ function buildAudioDeck(){
  const previews=new ResizeObserver(refreshAudioPreviews);audioDeck.querySelectorAll('.audio-card-content>.card').forEach(card=>previews.observe(card));document.fonts.ready.then(refreshAudioPreviews);requestAnimationFrame(refreshAudioPreviews);
  attachAudioPaging(audioDeck,false);
 }
+function audioPagingStep(view,fullscreen){const [first,second]=view.children;return second?second.offsetLeft-first.offsetLeft:fullscreen?363:312;}
 function attachAudioPaging(view,fullscreen){
  let gesture=null,lastDrag=0,wheelTimer=null,settleTimer=null,wheelStart=null;
- const step=()=>fullscreen?375:312;
+ const step=()=>audioPagingStep(view,fullscreen);
  const clearSettling=()=>{clearTimeout(settleTimer);view.classList.remove('audio-settling');};
  const setIndex=index=>{
   index=Math.max(0,Math.min(audioDeckEntries.length-1,index));audioDeckIndex=index;
@@ -129,7 +131,7 @@ attachAudioPaging(audioFullPages,true);
 function openAudioFullscreen(index){
  if(!recap||!listeningMode)return;audioDeckIndex=index;audioFullFocus=document.activeElement;
  audioFullInert=[$('#header'),$('#status'),listeningScreen].map(element=>({element,previous:element.inert}));audioFullInert.forEach(({element})=>element.inert=true);
- audioDeckEntries.forEach((entry,i)=>audioFullPages.append(audioPage(entry,i,true)));audioFullscreen.hidden=false;phone.classList.add('audio-full-open');audioFullPages.scrollLeft=index*375;$('#audioFullClose').focus({preventScroll:true});
+ audioDeckEntries.forEach((entry,i)=>audioFullPages.append(audioPage(entry,i,true)));audioFullscreen.hidden=false;phone.classList.add('audio-full-open');audioFullPages.scrollLeft=index*audioPagingStep(audioFullPages,true);$('#audioFullClose').focus({preventScroll:true});
 }
 function closeAudioFullscreen(){
  if(audioFullscreen.hidden)return;audioFullscreen.hidden=true;phone.classList.remove('audio-full-open');audioFullInert.forEach(({element,previous})=>element.inert=previous);

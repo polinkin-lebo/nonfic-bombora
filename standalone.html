@@ -94,7 +94,7 @@
 .audio-note-front .note-copy{pointer-events:none}.audio-note-front .note-label{margin-left:24px;margin-right:24px}
 #audioFullscreen{position:absolute;inset:0;z-index:25;background:var(--bg);color:var(--ink)}
 .audio-full-status{height:40px;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 27px;font:500 15px/18px Arial,sans-serif;color:#2d2d2d}.audio-full-status img{width:67px;height:11.5px}
-#audioFullPages{position:absolute;left:0;right:0;top:52px;bottom:36px;display:flex;gap:32px;padding:0 16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:16px;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;outline:none}
+#audioFullPages{position:absolute;left:0;right:0;top:52px;bottom:36px;display:flex;gap:20px;padding:0 16px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-left:16px;overscroll-behavior-x:contain;scrollbar-width:none;touch-action:pan-x pan-y;outline:none}
 .audio-full-page{flex:0 0 343px;width:343px;height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-align:start;scrollbar-width:none;border-radius:16px;background:var(--soft);outline:none;overscroll-behavior-y:contain}
 .audio-full-page .audio-card-content{height:auto;min-height:100%;overflow:visible}.audio-full-page .audio-card-content>.card{min-height:724px;padding:48px 20px 24px;background:transparent;justify-content:flex-start}
 .audio-full-page .audio-note-stack{height:100%;min-height:724px;background:transparent}.audio-full-page .audio-note-back{display:none}.audio-full-page .audio-note-front{position:relative;inset:auto;min-height:724px;height:auto;padding:48px 20px 24px;background:transparent;overflow:visible}.audio-full-page .audio-note-front>.note-edit{top:8px;left:8px;right:auto}
@@ -153,6 +153,8 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 
 /* Hide the simulated system home indicator throughout the prototype. */
 #homeIndicator{display:none!important}
+
+.audio-card-content .audio-example-copy{margin-top:12px;padding-top:18px;border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent);text-align:left}.audio-card-content .audio-example-copy h3{font:500 18px/23px YS;margin:0 0 14px}.audio-card-content .audio-example-copy p{font:15px/21px YS;margin:0 0 16px}.audio-card-content .audio-example-copy p:last-child{margin-bottom:0}
 </style>
 <main id="shell"><div id="phone" class="initial-state">
 <div id="scroll" tabindex="0" aria-label="Текст книги"><article id="feed"></article><article id="original" hidden></article></div>
@@ -686,6 +688,75 @@ sc.addEventListener('scroll',()=>{if(Date.now()>lock)closeOriginalDensity();},{p
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOriginalDensity();});
 updateOriginalDensityUI();updateOriginalAssist();
 </script><script>'use strict';
+// Authored examples for the prototype, not additional quotations or research findings.
+const AUDIO_EXAMPLES={
+ 'Что бы ты выбрал?':{title:'Сначала задача, потом тариф',paragraphs:[
+  'Представь, что ты читаешь журнал только с телефона по дороге на работу. Бумажный выпуск дома почти наверняка останется закрытым. В такой ситуации комплект может выглядеть выгодно и при этом не давать тебе ничего нужного.',
+  'А теперь измени условие: по выходным ты любишь разбирать длинные статьи за столом и делать пометки на полях. Те же предложения начинают означать другое, хотя цены не изменились. Решение зависит не только от соседнего тарифа, но и от твоего способа читать.',
+  'Перед выбором закончи фразу: «Я покупаю эту подписку, чтобы…» Затем вернись к вариантам. Что ты выберешь, если оценивать их по этой задаче, а не по количеству возможностей в комплекте?'
+ ]},
+ 'Как меняется выбор':{title:'Что именно исчезло вместе с вариантом',paragraphs:[
+  'У оставшихся предложений сохранились и цены, и возможности. Исчезла удобная пара для сравнения: печатная подписка рядом с комплектом. Без неё уже приходится отдельно решать, насколько тебе нужна бумажная версия.',
+  'Представь похожее меню в сервисе: базовый тариф, расширенный и пакет с дополнительной услугой. Прежде чем выбрать пакет, мысленно убери предложение, на фоне которого он выглядит особенно привлекательным. Изменится ли твой ответ?',
+  'Здесь полезно разделить два вопроса: «Какой вариант лучше соседнего?» и «Какой вариант подходит мне?» На первый иногда можно ответить за секунду. Для второго нужно вспомнить, зачем ты вообще открыл страницу с тарифами.'
+ ]},
+ 'Одинаковый размер — разное впечатление':{title:'Попробуй поменять рамку сравнения',paragraphs:[
+  'Посмотри сначала только на левый центральный круг, затем только на правый. После этого нажми на иллюстрацию и убери окружение. Сравни не только размеры, но и собственную уверенность до и после нажатия.',
+  'В повседневном выборе роль соседних кругов могут играть другие предложения. Например, обычный номер в гостинице кажется скромным рядом с люксом и просторным рядом с маленькой комнатой. Сам номер при этом остаётся тем же.',
+  'Это наглядная аналогия, а не доказательство того, что любое решение устроено одинаково. Её задача — напомнить о рамке. Перед следующим сравнением спроси себя: с чем я сейчас сопоставляю предложение и почему выбрал именно этот ориентир?'
+ ]},
+ 'Автор показывает на примерах':{title:'На что обратить внимание при просмотре',paragraphs:[
+  'Попробуй сначала сформулировать свой ответ на вопрос из названия выступления: насколько ты управляешь собственными решениями? Сохрани эту мысль, чтобы после просмотра сравнить её с первым впечатлением.',
+  'Когда встречается новый пример, сделай паузу до объяснения и выбери свой вариант. Затем отметь, какое соседнее предложение помогло тебе решить. Иногда интереснее заметить сам ход мысли, чем угадать итог.',
+  'После просмотра выбери одну знакомую ситуацию: меню, доставку или подписку. Не нужно искать скрытую хитрость в каждом ценнике. Достаточно попробовать описать, какая рамка сравнения была предложена и какой вопрос остался за её пределами.'
+ ]},
+ 'Почему большой кофе так выгоден?':{title:'Покупаешь кофе или ощущение выгоды?',paragraphs:[
+  'Представь, что у тебя короткая прогулка и обычно хватает маленького стакана. Увидев большой по цене среднего, легко переключиться с вопроса о желаемом объёме на вопрос о самой выгодной покупке.',
+  'Мысленно закрой средний стакан. Теперь сравни маленький и большой напрямую: сколько кофе ты хочешь выпить, удобно ли нести большой стакан и важна ли тебе разница в цене? У решения снова появляются личные критерии.',
+  'Большой стакан вполне может оказаться подходящим выбором. Смысл примера — не запретить его, а заметить основание решения. Ты выбрал нужный объём или предложение, которое лучше всего смотрелось рядом с другим?'
+ ]},
+ 'Цитата автора':{title:'Вопрос к цитате',paragraphs:[
+  'Вспомни последнюю покупку, которую ты назвал выгодной. Что служило точкой отсчёта: старая цена, соседний товар, более дорогой тариф или твоя собственная потребность?',
+  'Для примера представь два рюкзака. У одного больше карманов, но ты ищешь лёгкую вещь для короткой поездки. Преимущество в количестве отделений легко описать, однако оно ещё не отвечает на вопрос об удобстве именно для тебя.',
+  'Можно записать короткую заметку: «Я сравнивал варианты по…, хотя мне было важно…». Такая формулировка сохраняет конкретный момент выбора и помогает вернуться к нему позже, не подменяя воспоминание общим выводом.'
+ ]},
+ 'Эксперимент с конфетами':{title:'Один предмет — разные ситуации',paragraphs:[
+  'Представь тарелку конфет на общей кухне. Если это угощение для команды, ты можешь подумать, сколько останется коллегам. Если рядом стоит ценник, внимание может переключиться на то, сколько конфет ты готов купить.',
+  'Попробуй описать обе ситуации от первого лица. В одной фразе может появиться «чтобы всем хватило», в другой — «сколько я получу за эту сумму». Это два разных способа объяснить себе один и тот же жест.',
+  'Этот бытовой пример придуман для размышления и не добавляет новых результатов к описанному опыту. Он предлагает вопрос: что ещё, кроме цены, сообщает мне ситуация — приглашение разделить угощение или предложение совершить покупку?'
+ ]},
+ 'Бесплатное может делать нас щедрее':{title:'Когда важно, что останется другим',paragraphs:[
+  'Представь, что коллега принёс домашнее печенье и оставил записку: «Угощайтесь». Ты можешь взять одно и вернуться позже, когда попробуют остальные. В этой сцене есть не только печенье, но и представление об общей компании.',
+  'Теперь измени контекст: это небольшой стол с выпечкой на ярмарке. Те же несколько штук воспринимаются уже как заказ, а не как доля общего угощения. Роль ситуации становится заметнее, когда предмет остаётся похожим.',
+  'Вспомни собственный пример, в котором ты подумал об остальных раньше, чем о количестве. Какая деталь подсказала такой способ действовать: слова хозяина, общая тарелка, знакомые люди или что-то ещё?'
+ ]},
+ 'Даже маленькая цена меняет правила':{title:'За что именно я заплатил?',paragraphs:[
+  'Для примера представь мастерскую, где материалы можно брать из общей коробки. Если коробка предназначена для всех участников, ты, вероятно, будешь учитывать, кому ещё они понадобятся.',
+  'Если рядом появляется небольшая цена за набор, может возникнуть другая логика: это уже твоя покупка. Но оплата сама по себе ещё не объясняет все правила — например, есть ли ограничение на количество и как устроено общее пространство.',
+  'Полезно заметить момент, когда фраза «я заплатил» становится главным доводом. Какой вопрос она решает, а какой оставляет открытым? Это упражнение помогает точнее описать ситуацию, прежде чем делать вывод о своём праве или выгоде.'
+ ]},
+ 'Два способа принимать решения':{title:'Определи, какой вопрос ты себе задаёшь',paragraphs:[
+  'Представь, что друг помогает тебе с переездом. Можно думать о благодарности, взаимной поддержке и времени другого человека. В другой ситуации ты заказываешь услугу и сравниваешь условия, длительность работы и стоимость.',
+  'Сами эти способы рассуждать не делают один выбор правильным, а другой ошибочным. Важно понимать контекст и ожидания участников. Неловкость может возникнуть, если один человек видит дружескую помощь, а другой — обычную сделку.',
+  'Попробуй закончить две фразы про одну ситуацию: «По отношению к другим справедливо…» и «За эту сумму я получаю…». Что меняется в описании? Какая из рамок действительно соответствует тому, о чём вы договорились?'
+ ]},
+ 'Что запомнить':{title:'Маленькая проверка перед решением',paragraphs:[
+  'Выбери одну недавнюю ситуацию без попытки оценить себя. Какие варианты были рядом, что выглядело выгодным и какой результат тебе был нужен? Сначала просто восстанови последовательность мыслей.',
+  'Затем попробуй изменить только окружение: убрать предложение, переставить варианты местами или скрыть слово «бесплатно». Не обязательно выбирать иначе. Достаточно заметить, какой довод при этом перестаёт работать.',
+  'В конце сформулируй свой критерий одним предложением. Например: «Мне нужен формат, которым я воспользуюсь в ближайшую неделю». Такой личный ориентир можно держать рядом с внешними сравнениями, а не искать вместо них универсальный ответ.'
+ ]},
+ 'Три главные мысли':{title:'Собери собственный пример',paragraphs:[
+  'Возьми знакомый выбор: место для выходных, тариф или вещь для поездки. Назови задачу до того, как начнёшь перечислять варианты. Это будет твоя отправная точка для остальных вопросов.',
+  'Посмотри, не существует ли предложение, которое ты не планируешь выбирать, но постоянно используешь как мерку. Мысленно убери его и ещё раз сравни оставшиеся возможности. Что теперь требует отдельного решения?',
+  'Запиши итог без слов «лучший» и «выгодный»: какой вариант ты выбрал и для чего. Если объяснение получилось конкретным, к нему будет легче вернуться и проверить, оправдал ли выбор твои ожидания.'
+ ]},
+ 'Сохранить главу в Конспект':{title:'Что взять с собой из этой главы',paragraphs:[
+  'Для короткого возвращения к теме достаточно сохранить один пример, один вопрос и одну личную заметку. Схема напомнит о сравнении, а собственный случай поможет связать идею с повседневной жизнью.',
+  'В заметке можно оставить незаконченный вопрос: «Что я выберу без соседнего предложения?» Не обязательно отвечать сразу. Иногда полезнее вернуться к нему в момент реального выбора, когда появляются конкретные условия.',
+  'Попробуй через несколько дней дополнить запись одной строкой: где ты заметил похожую рамку и что сделал. Так сохранённая глава станет поводом для наблюдения, а не только отметкой о прочитанном.'
+ ]}
+};
+</script><script>'use strict';
 // The audio deck shares interactive state with the reading feed, not a second copy of the data.
 const audioDeck=document.createElement('div');audioDeck.id='audioSummaryDeck';audioDeck.hidden=true;audioDeck.setAttribute('role','region');audioDeck.setAttribute('aria-label','Интерактивные блоки конспекта');audioDeck.tabIndex=0;
 $('.listening-cover-area').append(audioDeck);
@@ -695,10 +766,10 @@ phone.append(audioFullscreen);
 const audioFullPages=$('#audioFullPages');
 const audioDeckEntries=[];
 const audioSeedNotes=[
- {text:'Заметил, что ищу выгодный тариф раньше, чем понимаю, нужен ли мне сам продукт. Сначала определю задачу.'},
- {text:'Если убрать средний вариант, мой выбор останется прежним? Проверю это перед следующей покупкой.'},
- {text:'«Больше за те же деньги» ещё не значит «лучше для меня». Ненужные возможности тоже могут отвлекать.'},
- {text:'Перед оформлением подписки запишу два критерия: какой формат я действительно использую и сколько готов за него платить.'}
+ {text:'Заметил, что ищу выгодный тариф раньше, чем понимаю, нужен ли мне сам продукт. Сначала определю задачу.\n\nНапример, для чтения в дороге мне важнее удобный электронный формат, чем количество возможностей в комплекте. В следующий раз запишу свой критерий до того, как открою сравнение тарифов.'},
+ {text:'Если убрать средний вариант, мой выбор останется прежним? Проверю это перед следующей покупкой.\n\nПопробую мысленно закрыть предложение, которое использую как мерку, и заново описать оставшиеся варианты. Интересно, сохранится ли причина, по которой один из них казался очевидным.'},
+ {text:'«Больше за те же деньги» ещё не значит «лучше для меня». Ненужные возможности тоже могут отвлекать.\n\nЕсли я не пользуюсь дополнительной функцией, её наличие не обязательно решает мою задачу. Хочу научиться отличать привлекательное сравнение от того, чем действительно буду пользоваться.'},
+ {text:'Перед оформлением подписки запишу два критерия: какой формат я действительно использую и сколько готов за него платить.\n\nПосле выбора вернусь к записи и проверю, опирался ли я на эти критерии. Если решение изменилось, попробую назвать конкретную причину, а не ограничиваться ощущением выгоды.'}
 ];
 let audioDeckIndex=0,audioNoteIndex=0,audioDeckBuilt=false,audioFullFocus=null,audioFullInert=[];
 const audioSourceObservers=[];
@@ -709,6 +780,7 @@ function cloneAudioBlock(entry,fullscreen){
   const original=originals[i];copy.removeAttribute('id');copy.removeAttribute('tabindex');
   if(original.matches('button,a'))copy.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();original.click();if(original.matches('a[href^="#original"]'))returnToReading({keepReadingPosition:true});});
  });
+ const extra=AUDIO_EXAMPLES[entry.label];if(extra){const section=document.createElement('section');section.className='audio-example-copy';const title=document.createElement('h3');title.textContent=extra.title;section.append(title);for(const text of extra.paragraphs){const p=document.createElement('p');p.textContent=text;section.append(p);}clone.append(section);}
  clone.classList.add('card');
  if(entry.kind==='comparison')clone.classList.add('audio-comparison');
  if(entry.kind==='quote')clone.classList.add('audio-quote-card');
@@ -765,9 +837,10 @@ function buildAudioDeck(){
  const previews=new ResizeObserver(refreshAudioPreviews);audioDeck.querySelectorAll('.audio-card-content>.card').forEach(card=>previews.observe(card));document.fonts.ready.then(refreshAudioPreviews);requestAnimationFrame(refreshAudioPreviews);
  attachAudioPaging(audioDeck,false);
 }
+function audioPagingStep(view,fullscreen){const [first,second]=view.children;return second?second.offsetLeft-first.offsetLeft:fullscreen?363:312;}
 function attachAudioPaging(view,fullscreen){
  let gesture=null,lastDrag=0,wheelTimer=null,settleTimer=null,wheelStart=null;
- const step=()=>fullscreen?375:312;
+ const step=()=>audioPagingStep(view,fullscreen);
  const clearSettling=()=>{clearTimeout(settleTimer);view.classList.remove('audio-settling');};
  const setIndex=index=>{
   index=Math.max(0,Math.min(audioDeckEntries.length-1,index));audioDeckIndex=index;
@@ -816,7 +889,7 @@ attachAudioPaging(audioFullPages,true);
 function openAudioFullscreen(index){
  if(!recap||!listeningMode)return;audioDeckIndex=index;audioFullFocus=document.activeElement;
  audioFullInert=[$('#header'),$('#status'),listeningScreen].map(element=>({element,previous:element.inert}));audioFullInert.forEach(({element})=>element.inert=true);
- audioDeckEntries.forEach((entry,i)=>audioFullPages.append(audioPage(entry,i,true)));audioFullscreen.hidden=false;phone.classList.add('audio-full-open');audioFullPages.scrollLeft=index*375;$('#audioFullClose').focus({preventScroll:true});
+ audioDeckEntries.forEach((entry,i)=>audioFullPages.append(audioPage(entry,i,true)));audioFullscreen.hidden=false;phone.classList.add('audio-full-open');audioFullPages.scrollLeft=index*audioPagingStep(audioFullPages,true);$('#audioFullClose').focus({preventScroll:true});
 }
 function closeAudioFullscreen(){
  if(audioFullscreen.hidden)return;audioFullscreen.hidden=true;phone.classList.remove('audio-full-open');audioFullInert.forEach(({element,previous})=>element.inert=previous);
