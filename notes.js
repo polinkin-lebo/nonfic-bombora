@@ -71,21 +71,22 @@ function restoreNoteView(state){
  if(state.inset)phone.style.setProperty('--reading-inset',state.inset);else phone.style.removeProperty('--reading-inset');
  $('#status').setAttribute('aria-hidden',String(state.hidden));programScroll(state.scroll);updateAudio();
 }
-function openNote(record=null){
+function openNote(record=null,selection=null){
  if(activeNote)return;
- const anchor=record?null:noteInsertionAnchor();if(!record&&!anchor)return;
+ const anchor=record?null:selection?.anchor||noteInsertionAnchor();if(!record&&!anchor)return;
  const view=noteViewState();closeSheet();showControls(true);
- activeNote={record,anchor,view,openedScroll:sc.scrollTop,inert:[$('#header'),$('#footer'),$('#audioDock'),$('#listening'),$('#audioFullscreen')].filter(Boolean).map(element=>({element,previous:element.inert}))};noteField.value=record?record.text:'';noteKeyLayout='letters';noteShift=false;
+ activeNote={record,anchor,selection,view,openedScroll:sc.scrollTop,inert:[$('#header'),$('#footer'),$('#audioDock'),$('#listening'),$('#audioFullscreen')].filter(Boolean).map(element=>({element,previous:element.inert}))};noteField.value=record?record.text:'';noteKeyLayout='letters';noteShift=false;
  noteWorkspace.setAttribute('aria-label',record?'Редактирование заметки':'Создание заметки');noteWorkspace.hidden=false;phone.classList.add('note-editing');
  for(const {element} of activeNote.inert)element.inert=true;
+ if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();
  renderNoteKeyboard();resizeNoteField();noteField.focus({preventScroll:true});noteField.setSelectionRange(noteField.value.length,noteField.value.length);
 }
 function closeNote(){
  const session=activeNote;if(!session)return null;
- if(Math.abs(sc.scrollTop-session.openedScroll)>1){const inset=parseFloat(getComputedStyle(recap?$('#feed'):$('#original')).paddingTop);session.view.scroll=Math.max(0,sc.scrollTop+session.view.readingInset-inset);if(!session.record)session.anchor=noteInsertionAnchor();}
+ if(Math.abs(sc.scrollTop-session.openedScroll)>1){const inset=parseFloat(getComputedStyle(recap?$('#feed'):$('#original')).paddingTop);session.view.scroll=Math.max(0,sc.scrollTop+session.view.readingInset-inset);if(!session.record&&!session.selection)session.anchor=noteInsertionAnchor();}
  activeNote=null;noteField.blur();noteWorkspace.hidden=true;phone.classList.remove('note-editing');
  for(const {element,previous} of session.inert)element.inert=previous;
- restoreNoteView(session.view);return session;
+ restoreNoteView(session.view);if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();return session;
 }
 function insertNoteBlock(anchor,block){
  const {paragraph,offset}=anchor,section=paragraph.closest('.reader-section');
@@ -114,18 +115,20 @@ function deleteReaderNote(record){
   previous.append(...next.childNodes);next.remove();
  }
  if(anchor?.isConnected)programScroll(sc.scrollTop+(anchor.getBoundingClientRect().top-top)/zoom);else updateProgress();
+ if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();
  if(typeof refreshAudioNotes==='function')refreshAudioNotes();
  notifyNoteDeleted(()=>{
   if(join?.paragraph.isConnected){join.offset=Math.min(join.offset,join.paragraph.textContent.length);insertNoteBlock(join,block);}else parent.insertBefore(block,next?.parentElement===parent?next:null);
   if(record.id){const entries=[...noteRecords.entries()];entries.splice(Math.max(0,recordIndex),0,[record.id,record]);noteRecords.clear();for(const [id,value] of entries)noteRecords.set(id,value);}
-  updateProgress();if(typeof refreshAudioNotes==='function')refreshAudioNotes();
+  if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();updateProgress();if(typeof refreshAudioNotes==='function')refreshAudioNotes();
  });
 }
 function saveNote({keepView=false}={}){
  const value=noteField.value.trim();if(!activeNote||!value)return;
  const session=closeNote();let record=session.record;
  if(record){record.text=value;if(record.onSave)record.onSave(value);else record.block.querySelector('.note-copy').textContent=value;}
- else {record={id:'reader-note-'+(++noteSequence),text:value,mode:recap};noteRecords.set(record.id,record);insertNoteBlock(session.anchor,makeNoteBlock(record));}
+ else {record={id:'reader-note-'+(++noteSequence),text:value,mode:recap,selection:session.selection?{mode:session.selection.mode,start:session.selection.start,end:session.selection.end}:null};noteRecords.set(record.id,record);insertNoteBlock(session.anchor,makeNoteBlock(record));}
+ if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();
  noteSaved=true;updateProgress();if(keepView)return;if(record.context==='audio'){record.focusAfterSave?.focus({preventScroll:true});return;}
  const zoom=phone.getBoundingClientRect().height/812,top=record.block.getBoundingClientRect().top;
  programScroll(sc.scrollTop+(top-phone.getBoundingClientRect().top)/zoom-300);

@@ -126,3 +126,9 @@
 
 /* Note icons follow the Figma elements token in every reader/player view. */
 .note-glyph{display:block;width:16px;height:16px;background:var(--ink);-webkit-mask:var(--note-glyph) center/16px 16px no-repeat;mask:var(--note-glyph) center/16px 16px no-repeat;pointer-events:none}
+
+/* Native text selection opens the horizontally scrollable Figma action menu. */
+.reader-section p{user-select:text;-webkit-user-select:text;-webkit-touch-callout:none}.reader-section p::selection,.reader-section p *::selection{background:#96d4ff;color:var(--ink)}
+mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#selectionMenu{position:absolute;z-index:45;left:12px;width:351px;display:flex;align-items:stretch;gap:12px;padding:12px 16px;border-radius:12px;background:var(--menu-bg);color:var(--ink);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none}
+#selectionMenu::-webkit-scrollbar{display:none}#selectionMenu button{flex:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:12px/14px YS;letter-spacing:.24px;white-space:nowrap}#selectionMenu img{display:block;width:24px;height:24px;object-fit:contain}#selectionMenu button:first-child img{width:32px}
