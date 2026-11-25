@@ -24,7 +24,7 @@ function refreshCreatedAudioNotes(id=null,reveal=false){
  if(wasFull)openAudioFullscreen(audioDeckIndex);
  if(reveal&&id){
   if(recap&&!wasFull)audioDeck.scrollTo({left:audioDeckIndex*312,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
-  else if(!recap){const page=audioBookDeck.querySelector('[data-audio-note-page="'+id+'"]');if(page)audioBookDeck.scrollTo({left:page.offsetLeft-30,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});}
+  else if(!recap){const page=audioBookDeck.querySelector('[data-audio-note-page="'+id+'"]');if(page)audioBookDeck.scrollTo({left:page.offsetLeft-16,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});}
  }else if(!wasFull)audioDeck.scrollLeft=audioDeckIndex*312;
  const record=audioNoteRecords.get(id),root=wasFull?audioFullPages:recap?audioDeck:audioBookDeck;
  if(record)record.focusAfterSave=root.querySelector('[data-audio-note="'+id+'"] .note-edit');
