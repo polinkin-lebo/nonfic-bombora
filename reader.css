@@ -135,17 +135,17 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 
 /* Warm liquid-glass insertion control, Figma 4719:16328. */
 #originalAssist{position:absolute;inset:0;z-index:19;pointer-events:none}
-.original-glass{background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);box-shadow:0 1px 10px #0000001a,inset 0 1px 1px color-mix(in srgb,var(--bg) 95%,white 5%),inset 0 -1px 1px color-mix(in srgb,var(--ink) 8%,transparent);border:1px solid color-mix(in srgb,var(--bg) 85%,transparent)}
-#originalLumen{position:absolute;left:16px;bottom:51.346px;width:39.654px;height:39.654px;padding:0;border-radius:1000px;display:grid;place-items:center;pointer-events:auto;overflow:hidden}
+.original-glass{background:linear-gradient(165deg,color-mix(in srgb,var(--bg) 85%,transparent),color-mix(in srgb,var(--bg) 70%,transparent));backdrop-filter:blur(24px) saturate(1.35);-webkit-backdrop-filter:blur(24px) saturate(1.35);box-shadow:0 2px 12px color-mix(in srgb,var(--ink) 10%,transparent);border:0}
+#originalLumen{position:absolute;left:16px;bottom:37.346px;width:39.654px;height:39.654px;padding:0;border-radius:1000px;display:grid;place-items:center;pointer-events:auto;overflow:hidden}
 #originalLumen img{display:block;width:25.234px;height:25.234px;object-fit:cover;pointer-events:none}
-#originalDensity{position:absolute;left:60px;bottom:55px;width:299px;height:36px;border-radius:1000px;padding:7px;pointer-events:auto}
+#originalDensity{position:absolute;left:60px;bottom:41px;width:299px;height:36px;border-radius:1000px;padding:8px;pointer-events:auto}
 .original-density-track{position:relative;height:20px;width:283px;border-radius:20px;background:var(--soft)}
 #originalDensityFill{position:absolute;left:0;top:0;height:20px;background:var(--ink);border-radius:20px}
 .original-density-track>.original-density-ticks{position:absolute;left:22px;top:4.074px;width:240px;height:11.8519px;pointer-events:none;color:color-mix(in srgb,var(--ink) 30%,transparent)}.original-density-ticks>i{position:absolute;top:2.926px;width:2px;height:6px;transform:translateX(-1px);border-radius:1px;background:currentColor}
 #originalDensityThumb{position:absolute;top:-2px;width:24px;height:24px;border-radius:50%;background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);box-shadow:0 1px 2px #0002;pointer-events:none}
 .original-density-track>#originalDensityFilledTicks{color:color-mix(in srgb,var(--bg) 55%,transparent)}
-#originalDensityInput{position:absolute;left:7px;top:0;width:283px;height:36px;margin:0;opacity:0;cursor:ew-resize}
-#originalDensityCaption{position:absolute;left:16px;right:16px;bottom:26px;margin:0;font:12px/17px YS;text-align:center;color:#027d88}
+#originalDensityInput{position:absolute;left:8px;top:0;width:283px;height:36px;margin:0;opacity:0;cursor:ew-resize}
+#originalDensityCaption{position:absolute;left:16px;right:16px;bottom:12px;margin:0;font:12px/17px YS;text-align:center;color:#027d88}
 .original-assist-wash{position:absolute;left:0;right:0;bottom:0;height:160px;background:linear-gradient(179.75deg,transparent .5%,var(--bg) 45.05%);opacity:0;transition:opacity .2s;pointer-events:none}#originalAssist.expanded .original-assist-wash{opacity:1}
 
 .original-density-open #audioDock{opacity:0;pointer-events:none}
