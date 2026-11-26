@@ -67,7 +67,7 @@ function refreshAudioPreviews(){
   const content=page.querySelector('.audio-card-content'),body=page.dataset.kind==='notes'?page.querySelector('.audio-note-front'):content.firstElementChild;
   const clipped=!!body&&(page.dataset.kind==='notes'?body.scrollHeight>body.clientHeight+2:body.scrollHeight>content.clientHeight+2);
   page.classList.toggle('preview-clipped',clipped);
-  if(['notes','audio-note'].includes(page.dataset.kind)){const overlay=page.querySelector('.audio-preview-overlay');if(overlay)overlay.hidden=!clipped;}
+  const overlay=page.querySelector('.audio-preview-overlay');if(overlay)overlay.hidden=!clipped;
  });
 }
 function refreshAudioNotes(){if(audioDeckBuilt)refreshCreatedAudioNotes();}
@@ -83,8 +83,8 @@ function audioPage(entry,index,fullscreen){
   page.tabIndex=0;page.setAttribute('aria-haspopup','dialog');
   page.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();openAudioFullscreen(index);},true);
   page.addEventListener('keydown',e=>{if(e.target===page&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopImmediatePropagation();openAudioFullscreen(index);}},true);
-  if(['comparison','video','coffee','quotes','memos','notes','audio-note'].includes(entry.kind)){
-   const overlay=document.createElement('div');overlay.className='audio-preview-overlay';if(['notes','audio-note'].includes(entry.kind))overlay.hidden=true;
+  {
+   const overlay=document.createElement('div');overlay.className='audio-preview-overlay';overlay.hidden=true;
    const expand=document.createElement('button');expand.className='audio-preview-open';expand.textContent='Смотреть полностью';expand.setAttribute('aria-label','Смотреть полностью: '+entry.label);overlay.append(expand);page.append(overlay);
   }
  }
