@@ -3,7 +3,7 @@ const audioNoteRecords=new Map();let audioNoteSequence=0;
 const audioBookDeck=document.createElement('div');audioBookDeck.id='audioBookDeck';audioBookDeck.setAttribute('role','region');audioBookDeck.setAttribute('aria-label','Обложка и заметки аудиокниги');audioBookDeck.tabIndex=0;
 const audioCoverStack=$('.listening-cover-stack'),audioRemaining=$('#listeningRemaining');
 $('.listening-cover-area').prepend(audioBookDeck);audioBookDeck.append(audioCoverStack);listeningScreen.insertBefore(audioRemaining,$('.listening-actions'));
-function audioEntryKey(entry){return entry?.kind==='audio-note'?entry.record.id:entry?.source?.closest('section')?.id+':'+entry?.kind;}
+function audioEntryKey(entry){return entry?.kind==='notes'?entry.noteKey:entry?.kind==='audio-note'?entry.record.id:entry?.source?.closest('section')?.id+':'+entry?.kind;}
 function addAudioNoteEntries(){for(const record of audioNoteRecords.values()){const index=audioDeckEntries.findIndex(entry=>audioEntryKey(entry)===record.afterEntry);const last=audioDeckEntries.findIndex(entry=>entry.kind==='save');const position=Math.max(0,index)+1;audioDeckEntries.splice(last<0?position:Math.min(position,last),0,{kind:'audio-note',record,label:'Моя заметка'});}}
 function renderCreatedAudioNote(container,record,fullscreen=false){
  const card=document.createElement('div');card.className='note-card audio-created-note';card.dataset.audioNote=record.id;
