@@ -253,3 +253,10 @@ mark.note-selection{background:#FFD675;color:inherit;border-radius:0;box-decorat
 [data-node="4698:7240"] .quote-slide{padding:16px;border-radius:12px}
 [data-node="4698:7240"] .save{margin:0}
 .thought b{color:var(--elements20)}
+
+/* The cover leads both player carousels, before interactive cards or notes. */
+#audioSummaryDeck{position:relative;align-items:center}
+.audio-summary-card.audio-cover-card{flex:0 0 315px;width:315px;height:315px;margin-left:14px;background:transparent;scroll-snap-align:center}
+.audio-cover-card .listening-cover,.audio-cover-card .listening-cover>img{width:315px;height:315px}
+
+.summary-audio .audio-summary-card,.summary-audio .audio-summary-card>.audio-card-content,.summary-audio .audio-note-front{height:315px}

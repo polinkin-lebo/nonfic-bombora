@@ -63,6 +63,7 @@ function renderAudioNote(container,entry,fullscreen){
 }
 function refreshAudioPreviews(){
  audioDeck.querySelectorAll('.audio-summary-card').forEach(page=>{
+  if(page.dataset.kind==='cover')return;
   const content=page.querySelector('.audio-card-content'),body=page.dataset.kind==='notes'?page.querySelector('.audio-note-front'):content.firstElementChild;
   const clipped=!!body&&(page.dataset.kind==='notes'?body.scrollHeight>body.clientHeight+2:body.scrollHeight>content.clientHeight+2);
   page.classList.toggle('preview-clipped',clipped);
@@ -73,6 +74,7 @@ function refreshAudioNotes(){if(audioDeckBuilt)refreshCreatedAudioNotes();}
 function audioPage(entry,index,fullscreen){
  const page=document.createElement('article');page.className=fullscreen?'audio-full-page':'audio-summary-card';page.dataset.audioCard=index;page.dataset.kind=entry.kind;page.setAttribute('aria-label',entry.label);
  const content=document.createElement('div');content.className='audio-card-content';page.append(content);
+ if(entry.kind==='cover'){page.classList.add('audio-cover-card');page.removeChild(content);const cover=document.createElement('div');cover.className='listening-cover';cover.innerHTML='<img src="'+asset('ariely-yandex-audio.jpg')+'" alt="Предсказуемая иррациональность — обложка аудиокниги" draggable="false">';page.append(cover);return page;}
  if(entry.kind==='audio-note'){renderCreatedAudioNote(content,entry.record,fullscreen);}
  else if(entry.kind==='notes'){page.dataset.noteKey=entry.noteKey;content.classList.add('audio-note-stack');renderAudioNote(content,entry,fullscreen);}
  else {page.tabIndex=0;page.setAttribute('aria-haspopup','dialog');content.append(cloneAudioBlock(entry,fullscreen));if(!fullscreen){page.addEventListener('click',e=>{if(e.target.closest('button,a,input,textarea'))return;openAudioFullscreen(index);});page.addEventListener('keydown',e=>{if(e.target===page&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openAudioFullscreen(index);}});}}
@@ -91,6 +93,7 @@ function audioPage(entry,index,fullscreen){
 }
 function buildAudioDeck(){
  if(audioDeckBuilt)return;audioDeckBuilt=true;
+ audioDeckEntries.push({kind:'cover',label:'Обложка аудиокниги'});
  const add=(id,label,kind='block')=>audioDeckEntries.push({source:document.getElementById('s-'+id).querySelector('.card'),label,kind});
  add('4698:7123','Что бы ты выбрал?','choice');add('4698:7135','Как меняется выбор','comparison');add('4698:7175','Одинаковый размер — разное впечатление','illusion');audioNotes().forEach(note=>audioDeckEntries.push({kind:'notes',note,noteKey:note.id,label:'Моя заметка'}));
  add('4698:7197','Автор показывает на примерах','video');add('4698:7211','Почему большой кофе так выгоден?','coffee');
@@ -102,18 +105,21 @@ function buildAudioDeck(){
  if(audioPreviewObserver)audioPreviewObserver.disconnect();const previews=audioPreviewObserver=new ResizeObserver(refreshAudioPreviews);audioDeck.querySelectorAll('.audio-card-content,.audio-card-content>.card').forEach(card=>previews.observe(card));document.fonts.ready.then(refreshAudioPreviews);requestAnimationFrame(refreshAudioPreviews);
  if(!audioDeck.dataset.pagingAttached){attachAudioPaging(audioDeck,false);audioDeck.dataset.pagingAttached='true';}
 }
-function audioPagingStep(view,fullscreen){const [first,second]=view.children;return second?second.offsetLeft-first.offsetLeft:fullscreen?363:312;}
+function audioPagingStep(view,fullscreen){return fullscreen?363:312;}
+function audioPagingOffset(view,index){const page=view.children[index];return page&&page.dataset.kind!=='cover'?Math.max(0,page.offsetLeft-parseFloat(getComputedStyle(view).scrollPaddingLeft||0)):0;}
+function audioPagingIndex(view,left){let nearest=0,distance=Infinity;Array.from(view.children).forEach((page,i)=>{const delta=Math.abs(Math.min(view.scrollWidth-view.clientWidth,audioPagingOffset(view,i))-left);if(delta<distance){nearest=i;distance=delta;}});return nearest;}
+function audioDeckOffset(index){return audioPagingOffset(audioDeck,index);}
 function attachAudioPaging(view,fullscreen){
  let gesture=null,lastDrag=0,wheelTimer=null,settleTimer=null,wheelStart=null;
  const step=()=>audioPagingStep(view,fullscreen);
  const clearSettling=()=>{clearTimeout(settleTimer);view.classList.remove('audio-settling');};
  const setIndex=index=>{
-  index=Math.max(0,Math.min(view.children.length-1,index));audioDeckIndex=index;
+  index=Math.max(0,Math.min(view.children.length-1,index));audioDeckIndex=Number(view.children[index]?.dataset.audioCard||0);
   clearSettling();view.classList.add('audio-settling');
-  view.scrollTo({left:index*step(),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
+  view.scrollTo({left:audioPagingOffset(view,index),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});
   settleTimer=setTimeout(clearSettling,450);
  };
- const targetAfterMove=(start,left)=>{const distance=left-start,nearest=Math.round(left/step()),initial=Math.round(start/step());return Math.abs(distance)>=48&&nearest===initial?initial+Math.sign(distance):nearest;};
+ const targetAfterMove=(start,left)=>{const distance=left-start,nearest=audioPagingIndex(view,left),initial=audioPagingIndex(view,start);return Math.abs(distance)>=48&&nearest===initial?initial+Math.sign(distance):nearest;};
  // Touch uses native overflow scrolling. Custom pointer capture is only for mouse/pen dragging.
  view.addEventListener('pointerdown',e=>{
   if(e.pointerType==='touch'){clearTimeout(wheelTimer);wheelStart=null;clearSettling();view.classList.remove('audio-wheeling');return;}
@@ -136,8 +142,8 @@ function attachAudioPaging(view,fullscreen){
  for(const event of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(event,finish);
  view.addEventListener('dragstart',e=>e.preventDefault());
  view.addEventListener('click',e=>{if(Date.now()-lastDrag<300){e.preventDefault();e.stopImmediatePropagation();}},true);
- view.addEventListener('scroll',()=>{audioDeckIndex=Math.round(view.scrollLeft/step());},{passive:true});
- view.addEventListener('keydown',e=>{if(!e.target.matches('article')&&e.target!==view)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setIndex(Math.round(view.scrollLeft/step())+(e.key==='ArrowRight'?1:-1));}});
+ view.addEventListener('scroll',()=>{audioDeckIndex=Number(view.children[audioPagingIndex(view,view.scrollLeft)]?.dataset.audioCard||0);},{passive:true});
+ view.addEventListener('keydown',e=>{if(!e.target.matches('article')&&e.target!==view)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();setIndex(audioPagingIndex(view,view.scrollLeft)+(e.key==='ArrowRight'?1:-1));}});
  view.addEventListener('wheel',e=>{
   if(e.ctrlKey)return;
   const horizontal=Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey;
@@ -152,14 +158,14 @@ function attachAudioPaging(view,fullscreen){
 
 attachAudioPaging(audioFullPages,true);
 function openAudioFullscreen(index){
- if(!recap||!listeningMode||audioDeckEntries[index]?.kind==='save')return;audioDeckIndex=index;audioFullFocus=document.activeElement;
+ if(!recap||!listeningMode||['cover','save'].includes(audioDeckEntries[index]?.kind))return;audioDeckIndex=index;audioFullFocus=document.activeElement;
  audioFullInert=[$('#header'),$('#status'),listeningScreen].map(element=>({element,previous:element.inert}));audioFullInert.forEach(({element})=>element.inert=true);
- audioDeckEntries.forEach((entry,i)=>{if(entry.kind!=='save')audioFullPages.append(audioPage(entry,i,true));});audioFullscreen.hidden=false;phone.classList.add('audio-full-open');audioFullPages.scrollLeft=index*audioPagingStep(audioFullPages,true);$('#audioFullClose').focus({preventScroll:true});
+ audioDeckEntries.forEach((entry,i)=>{if(!['cover','save'].includes(entry.kind))audioFullPages.append(audioPage(entry,i,true));});audioFullscreen.hidden=false;phone.classList.add('audio-full-open');audioFullPages.scrollLeft=audioPagingOffset(audioFullPages,Array.from(audioFullPages.children).findIndex(page=>Number(page.dataset.audioCard)===index));$('#audioFullClose').focus({preventScroll:true});
 }
 function closeAudioFullscreen(){
  if(audioFullscreen.hidden)return;audioFullscreen.hidden=true;phone.classList.remove('audio-full-open');audioFullInert.forEach(({element,previous})=>element.inert=previous);
  for(let i=audioSourceObservers.length-1;i>=0;i--)if(audioSourceObservers[i].fullscreen){audioSourceObservers[i].observer.disconnect();audioSourceObservers.splice(i,1);}
- audioFullPages.replaceChildren();audioDeck.scrollLeft=audioDeckIndex*312;if(audioFullFocus?.isConnected)audioFullFocus.focus({preventScroll:true});
+ audioFullPages.replaceChildren();audioDeck.scrollLeft=audioDeckOffset(audioDeckIndex);if(audioFullFocus?.isConnected)audioFullFocus.focus({preventScroll:true});
 }
 $('#audioFullClose').onclick=closeAudioFullscreen;
 const fullSaveSource=document.querySelector('[data-save="chapter"]');
