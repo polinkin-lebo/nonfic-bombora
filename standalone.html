@@ -226,6 +226,9 @@ mark.note-selection{background:#96d4ff;color:inherit;border-radius:0;box-decorat
 /* End the summary just below its save caption. */
 #feed{padding-bottom:20px}
 #feed>.save-chapter{padding-bottom:0}
+
+/* A lone audiobook cover stays centered; notes turn the row into a carousel. */
+#audioBookDeck:not(:has(>.audio-book-note)){justify-content:center}
 </style>
 <main id="shell"><div id="phone" class="initial-state">
 <div id="scroll" tabindex="0" aria-label="Текст книги"><article id="feed"></article><article id="original" hidden></article></div>
