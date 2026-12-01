@@ -76,3 +76,8 @@
 #originalDensityThumb:after{content:'';position:absolute;left:-10px;top:-9px;width:44px;height:44px;background:url('assets/40008.svg') center/44px 44px no-repeat;pointer-events:none}
 .original-density-track>#originalDensityFilledTicks{background:url('assets/7741e.svg') center/240px 11.8519px no-repeat}
 #originalDensityFilledTicks i{display:none}
+
+/* Figma 4846:33389: the inactive track uses elements5, including its original thumb shadow. */
+#recapToggle[aria-checked=false]{background:transparent;box-shadow:none}
+#recapToggle[aria-checked=false] i{opacity:0}
+#recapToggle[aria-checked=false]:after{content:'';position:absolute;left:-6px;top:-3px;width:52px;height:40px;background:url('assets/summary-toggle-off.svg') no-repeat;pointer-events:none}
