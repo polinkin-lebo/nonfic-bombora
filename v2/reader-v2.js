@@ -41,11 +41,22 @@ resumeReadingProgress=function(fraction){if(!recap)return oldResumeReading(fract
 const baseProgress=updateProgress;
 updateProgress=function(){baseProgress();currentSummaryChapter=recap?activeSummaryChapter():1;$('#chapter span:first-child').innerHTML=audioImage('dc7e6.svg')+'Глава '+currentSummaryChapter;$('#listeningChapter span').textContent='Глава '+currentSummaryChapter;if(recap)$('#percent').textContent=Math.round(readingProgressFraction()*100)+'% конспекта';};
 $('#seek').oninput=e=>resumeReadingProgress(Number(e.target.value)/10000);
-// Summary audio stays in the text, with the read-only paragraph player from 4846:33804.
+// Summary audio stays in the text, with the paragraph player from 4846:33804.
 const mini=document.createElement('section');mini.id='summaryMiniPlayer';mini.hidden=true;mini.setAttribute('aria-label','Воспроизведение конспекта');
-mini.innerHTML='<button id="miniClose" aria-label="Закрыть воспроизведение">'+audioImage('c75cc.svg')+'</button><div class="mini-surface"><div class="mini-progress" role="progressbar" aria-label="Прогресс аудиоконспекта"><i></i></div><div class="mini-controls"><button id="miniNotes" aria-label="Создать заметку">'+audioImage('88e80.svg')+'</button><span class="mini-speed">1.2x</span><span class="mini-inactive">'+audioImage('mini-previous.svg')+'</span><button id="miniPause" aria-label="Пауза"></button><span class="mini-inactive">'+audioImage('mini-next.svg')+'</span><span class="mini-inactive">'+audioImage('92fcb.svg')+'</span><span class="mini-inactive">'+audioImage('bd4a4.svg')+'</span></div></div>';
+mini.innerHTML='<div class="mini-seek"><input id="miniSeek" type="range" min="0" max="10000" step="1" value="0" aria-label="Прогресс аудиоконспекта"></div><button id="miniClose" aria-label="Закрыть воспроизведение">'+audioImage('c75cc.svg')+'</button><div class="mini-surface"><div class="mini-progress" aria-hidden="true"><i></i></div><div class="mini-controls"><button id="miniNotes" aria-label="Создать заметку">'+audioImage('88e80.svg')+'</button><span class="mini-speed">1.2x</span><span class="mini-inactive">'+audioImage('mini-previous.svg')+'</span><button id="miniPause" aria-label="Пауза"></button><span class="mini-inactive">'+audioImage('mini-next.svg')+'</span><span class="mini-inactive">'+audioImage('92fcb.svg')+'</span><span class="mini-inactive">'+audioImage('bd4a4.svg')+'</span></div></div>';
 phone.append(mini);
-function updateMiniPlayer(){mini.hidden=!summaryPlayback;phone.classList.toggle('summary-playing',summaryPlayback);if(!summaryPlayback)return;const fraction=Math.max(0,Math.min(1,audioPosition/activeAudioDuration()));mini.style.setProperty('--mini-progress',fraction*100+'%');$('.mini-progress').setAttribute('aria-valuenow',String(Math.round(fraction*100)));$('#miniPause').setAttribute('aria-label',playing?'Пауза':'Воспроизвести');$('#miniPause').innerHTML=audioImage(playing?'63b76.svg':'a23fc.svg');}
+let miniSeeking=false;
+const miniSeek=$('#miniSeek');
+miniSeek.oninput=()=>{
+ audioPosition=Number(miniSeek.value)/10000*activeAudioDuration();
+ if(audioPosition>=activeAudioDuration())playing=false;
+ updateMiniPlayer();
+};
+miniSeek.addEventListener('pointerdown',()=>{miniSeeking=true;mini.classList.add('seeking');});
+function finishMiniSeek(){miniSeeking=false;mini.classList.remove('seeking');}
+window.addEventListener('pointerup',finishMiniSeek);
+window.addEventListener('pointercancel',finishMiniSeek);
+function updateMiniPlayer(){mini.hidden=!summaryPlayback;phone.classList.toggle('summary-playing',summaryPlayback);if(!summaryPlayback)return;const fraction=Math.max(0,Math.min(1,audioPosition/activeAudioDuration()));mini.style.setProperty('--mini-progress',fraction*100+'%');miniSeek.value=Math.round(fraction*10000);miniSeek.setAttribute('aria-valuetext',Math.round(fraction*100)+'%');$('#miniPause').setAttribute('aria-label',playing?'Пауза':'Воспроизвести');$('#miniPause').innerHTML=audioImage(playing?'63b76.svg':'a23fc.svg');}
 function startSummaryPlayback(){if(listeningMode)returnToReading({keepReadingPosition:true});const starting=!summaryPlayback;summaryPlayback=true;playing=true;paused=false;if(starting)audioPosition=readingProgressFraction()*activeAudioDuration();updateAudio();updateMiniPlayer();}
 function stopSummaryPlayback(){summaryPlayback=false;playing=false;paused=false;updateAudio();updateMiniPlayer();updateOriginalAssist();}
 const openFullAudio=openListening;
@@ -53,7 +64,7 @@ openListening=function(){if(recap){startSummaryPlayback();showControls(true);ret
 const switchBeforeV2=switchRecap;
 switchRecap=function(on,options={}){selectReadingMode(on?'summary':bookMode,options);};
 $('#miniPause').onclick=()=>{playing=!playing;updateMiniPlayer();};$('#miniClose').onclick=stopSummaryPlayback;$('#miniNotes').onclick=()=>openNote();
-let lastMiniTick=Date.now();setInterval(()=>{const now=Date.now(),elapsed=Math.min(2,(now-lastMiniTick)/1000);lastMiniTick=now;if(!summaryPlayback||!playing)return;if(sleepUntil&&now>=sleepUntil){playing=false;sleepUntil=null;}else audioPosition=Math.min(activeAudioDuration(),audioPosition+elapsed*audioRate);if(audioPosition>=activeAudioDuration())playing=false;updateMiniPlayer();},1000);
+let lastMiniTick=Date.now();setInterval(()=>{const now=Date.now(),elapsed=Math.min(2,(now-lastMiniTick)/1000);lastMiniTick=now;if(!summaryPlayback||!playing||miniSeeking)return;if(sleepUntil&&now>=sleepUntil){playing=false;sleepUntil=null;}else audioPosition=Math.min(activeAudioDuration(),audioPosition+elapsed*audioRate);if(audioPosition>=activeAudioDuration())playing=false;updateMiniPlayer();},1000);
 sc.addEventListener('scroll',()=>{updateProgress();if(summaryPlayback)updateMiniPlayer();},{passive:true});
 // One note record owns every rendering, including its mirror in the other reading mode.
 function allUserNotes(){return [...noteRecords.values(),...audioNoteRecords.values()];}
