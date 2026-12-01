@@ -51,7 +51,7 @@ function stopSummaryPlayback(){summaryPlayback=false;playing=false;paused=false;
 const openFullAudio=openListening;
 openListening=function(){if(recap){startSummaryPlayback();showControls(true);return;}stopSummaryPlayback();syncSharedNotes();openFullAudio();renderBookAudioNotes();};$('#listen').onclick=openListening;
 const switchBeforeV2=switchRecap;
-switchRecap=function(on,options={}){const wasAudio=listeningMode,oldMode=recap,audioFraction=audioPosition/activeAudioDuration();if(summaryPlayback&&!on)stopSummaryPlayback();switchBeforeV2(on,options);if(on&&oldMode!==on){if(wasAudio){returnToReading({keepReadingPosition:true});resumeReadingProgress(audioFraction);}startSummaryPlayback();if(wasAudio){audioPosition=audioFraction*activeAudioDuration();updateMiniPlayer();}showControls(true);}updateProgress();syncSharedNotes();};
+switchRecap=function(on,options={}){selectReadingMode(on?'summary':bookMode,options);};
 $('#miniPause').onclick=()=>{playing=!playing;updateMiniPlayer();};$('#miniClose').onclick=stopSummaryPlayback;$('#miniNotes').onclick=()=>openNote();
 let lastMiniTick=Date.now();setInterval(()=>{const now=Date.now(),elapsed=Math.min(2,(now-lastMiniTick)/1000);lastMiniTick=now;if(!summaryPlayback||!playing)return;if(sleepUntil&&now>=sleepUntil){playing=false;sleepUntil=null;}else audioPosition=Math.min(activeAudioDuration(),audioPosition+elapsed*audioRate);if(audioPosition>=activeAudioDuration())playing=false;updateMiniPlayer();},1000);
 sc.addEventListener('scroll',()=>{updateProgress();if(summaryPlayback)updateMiniPlayer();},{passive:true});
@@ -79,13 +79,54 @@ $('#listeningNotes').onclick=()=>openNote(null,null,{context:'audio'});
 const updateBeforeModes=updateListening;
 updateListening=function(){updateBeforeModes();audioDeck.hidden=true;listeningScreen.classList.remove('summary-audio');audioCoverStack.hidden=false;audioBookDeck.hidden=false;};
 let bookMode='enriched',lastInsertionDensity=100;
-function selectReadingMode(mode){
- if(mode==='summary'){switchRecap(true);return;}
- bookMode=mode;switchRecap(false);setInsertionDensity(mode==='original'?0:lastInsertionDensity);
-}
+// Each feed owns a reading place, even though the two book modes share their DOM.
+const modeReadingPlaces=new Map();
 const densityBeforeModes=setInsertionDensity;
-setInsertionDensity=function(value){densityBeforeModes(value);if(density>0)lastInsertionDensity=density;bookMode=density===0?'original':'enriched';};
-$('#aiSettings').onclick=()=>{sheet('<h2>Вид ленты</h2>'+[['original','Оригинальная книга'],['enriched','Книга со вставками'],['summary','Конспект']].map(([mode,label])=>'<button class="chapter-item" data-feed-mode="'+mode+'" aria-pressed="'+((recap?'summary':bookMode)===mode)+'">'+label+'</button>').join('')+'<h3>Количество вставок в книге</h3><input id="density" aria-label="Количество вставок" type="range" min="0" max="100" value="'+density+'"><p id="densityCaption">'+densityCaption()+'</p>');document.querySelectorAll('[data-feed-mode]').forEach(b=>b.onclick=()=>{closeSheet();selectReadingMode(b.dataset.feedMode);});$('#density').oninput=e=>{if(recap)switchRecap(false);setInsertionDensity(e.target.value);};};
+function currentReadingMode(){return recap?'summary':bookMode;}
+function captureReadingPlace(){
+ const root=recap?feed:$('#original'),zoom=phone.getBoundingClientRect().height/812;
+ const inset=parseFloat(getComputedStyle(root).paddingTop),top=phone.getBoundingClientRect().top;
+ const anchor=[...root.children].find(el=>!el.hidden&&el.getBoundingClientRect().bottom>top+inset*zoom);
+ return{scroll:sc.scrollTop,inset,anchor,offset:anchor?(anchor.getBoundingClientRect().top-top)/zoom:0};
+}
+function restoreReadingPlace(place){
+ if(!place||place.scroll===0){programScroll(0);return;}
+ const root=recap?feed:$('#original'),inset=parseFloat(getComputedStyle(root).paddingTop);
+ if(place.anchor?.isConnected&&!place.anchor.hidden){
+  const zoom=phone.getBoundingClientRect().height/812,top=(place.anchor.getBoundingClientRect().top-phone.getBoundingClientRect().top)/zoom;
+  programScroll(sc.scrollTop+top-place.offset);
+ }else programScroll(place.scroll+inset-place.inset);
+}
+function selectReadingMode(mode,options={}){
+ const previous=currentReadingMode(),changed=previous!==mode,wasAudio=listeningMode,audioFraction=audioPosition/activeAudioDuration();
+ if(changed)modeReadingPlaces.set(previous,captureReadingPlace());
+ const wasRecap=recap;
+ if(mode!=='summary'){
+  if(summaryPlayback)stopSummaryPlayback();
+  bookMode=mode;
+ }
+ switchBeforeV2(mode==='summary',options);
+ if(mode!=='summary'){
+  densityBeforeModes(options.densityValue??(mode==='original'?0:lastInsertionDensity));
+  if(density>0)lastInsertionDensity=density;
+ }
+ if(mode==='summary'&&!wasRecap){
+  if(wasAudio)returnToReading({keepReadingPosition:true});
+  startSummaryPlayback();
+ }
+ syncSharedNotes();
+ if(changed&&!options.target){resumedReadingProgress=null;restoreReadingPlace(modeReadingPlaces.get(mode));}
+ if(mode==='summary'&&!wasRecap){
+  audioPosition=(wasAudio?audioFraction:readingProgressFraction())*activeAudioDuration();updateMiniPlayer();
+ }
+ updateProgress();updateOriginalAssist();
+}
+setInsertionDensity=function(value){
+ const next=Math.max(0,Math.min(100,Number(value))),mode=next===0?'original':'enriched';
+ if(currentReadingMode()!==mode){selectReadingMode(mode,{densityValue:next});return;}
+ densityBeforeModes(next);if(next>0)lastInsertionDensity=next;
+};
+$('#aiSettings').onclick=()=>{sheet('<h2>Вид ленты</h2>'+[['original','Оригинальная книга'],['enriched','Книга со вставками'],['summary','Конспект']].map(([mode,label])=>'<button class="chapter-item" data-feed-mode="'+mode+'" aria-pressed="'+((recap?'summary':bookMode)===mode)+'">'+label+'</button>').join('')+'<h3>Количество вставок в книге</h3><input id="density" aria-label="Количество вставок" type="range" min="0" max="100" value="'+density+'"><p id="densityCaption">'+densityCaption()+'</p>');document.querySelectorAll('[data-feed-mode]').forEach(b=>b.onclick=()=>{closeSheet();selectReadingMode(b.dataset.feedMode);});$('#density').oninput=e=>setInsertionDensity(e.target.value);};
 $('#originalLumen img').src=asset('9bd74.svg');
 updateOriginalDensityUI=function(){
  $('#originalDensityInput').value=density;const edge=12+259*density/100;
@@ -94,4 +135,4 @@ updateOriginalDensityUI=function(){
 };
 applyDensity();updateMiniPlayer();updateOriginalDensityUI();updateListening();
 // No demo notes in the personal audiobook lane: only the reader's saved notes.
-showControls(true);updateProgress();document.fonts.ready.then(updateProgress);
+selectReadingMode('enriched');showControls(true);programScroll(0);document.fonts.ready.then(updateProgress);
