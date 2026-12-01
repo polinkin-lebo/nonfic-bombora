@@ -117,13 +117,32 @@ let lastMiniTick=Date.now();setInterval(()=>{const now=Date.now(),elapsed=Math.m
 sc.addEventListener('scroll',()=>{updateProgress();if(summaryPlayback)updateMiniPlayer();},{passive:true});
 // One note record owns every rendering, including its mirror in the other reading mode.
 function allUserNotes(){return [...noteRecords.values(),...audioNoteRecords.values()];}
-function readerTarget(record){const target=record.mode===false?feed:$('#original');return target;}
-function appendMirroredNote(record,target){const paragraphs=[...target.querySelectorAll('.reader-section')];if(!paragraphs.length)return;const fraction=record.anchorFraction??0,index=Math.min(paragraphs.length-1,Math.floor(fraction*paragraphs.length));const primary=record.block;const block=makeNoteBlock(record);record.block=primary;block.id=record.id+'-mirror-'+target.id;block.classList.add('shared-note-mirror');block.dataset.sharedNote=record.id;paragraphs[index].after(block);record.mirrors.push(block);}
-function syncSharedNotes(){
- const records=allUserNotes(),alive=new Set(records.map(r=>r.id));document.querySelectorAll('.shared-note-mirror').forEach(el=>{if(!alive.has(el.dataset.sharedNote))el.remove();});
- for(const record of records){record.mirrors=(record.mirrors||[]).filter(n=>n.isConnected);if(!record.mirrors.length){if(record.context==='audio'){appendMirroredNote(record,feed);appendMirroredNote(record,$('#original'));}else appendMirroredNote(record,readerTarget(record));}for(const block of record.mirrors)block.querySelector('.note-copy').textContent=record.text;}
- if(typeof renderBookAudioNotes==='function')renderBookAudioNotes();
+function appendMirroredNote(record,target){
+ const paragraphs=[...target.querySelectorAll('.reader-section')];if(!paragraphs.length)return;
+ const fraction=record.anchorFraction??0,index=Math.min(paragraphs.length-1,Math.floor(fraction*paragraphs.length));
+ const primary=record.block,block=makeNoteBlock(record);record.block=primary;
+ block.id=record.id+'-mirror-'+target.id;block.classList.add('shared-note-mirror');
+ block.dataset.sharedNote=record.id;block.dataset.readingMode=target===feed?'summary':'original';
+ paragraphs[index].after(block);record.mirrors.push(block);
 }
+function syncSharedNotes(){
+ const records=allUserNotes(),alive=new Set(records.map(r=>r.id));
+ document.querySelectorAll('.shared-note-mirror').forEach(el=>{if(!alive.has(el.dataset.sharedNote))el.remove();});
+ for(const record of records){
+  record.mirrors=(record.mirrors||[]).filter(n=>n.isConnected);
+  for(const root of [feed,$('#original')]){
+   if(record.block?.parentElement!==root&&!record.mirrors.some(n=>n.parentElement===root))appendMirroredNote(record,root);
+  }
+  for(const block of [record.block,...record.mirrors]){const copy=block?.querySelector('.note-copy');if(copy)copy.textContent=record.text;}
+ }
+ renderBookAudioNotes();
+}
+// Set the source location before the first render, so audio notes do not default to the beginning.
+createAudioNoteRecord=function(session,value){
+ const record={id:'audio-note-'+(++audioNoteSequence),text:value,context:'audio',afterEntry:session.afterEntry,anchorFraction:Math.max(0,Math.min(1,audioPosition/activeAudioDuration()))};
+ record.onSave=()=>refreshCreatedAudioNotes(record.id,true);
+ audioNoteRecords.set(record.id,record);refreshCreatedAudioNotes(record.id,true);return record;
+};
 const saveBeforeV2=saveNote;
 saveNote=function(options={}){const session=activeNote,ratio=readingProgressFraction();saveBeforeV2(options);if(session&&!activeNote){for(const record of allUserNotes())if(record.anchorFraction===undefined)record.anchorFraction=ratio;syncSharedNotes();}};$('#noteConfirm').onclick=saveNote;
 const deleteBeforeV2=deleteReaderNote;
