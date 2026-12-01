@@ -58,12 +58,39 @@ function activeSummaryChapter(){const zoom=phone.getBoundingClientRect().height/
 function v2ChapterMenu(){sheet('<h2>Главы</h2>'+V2_CHAPTERS.map(c=>'<button class="chapter-item" data-summary-chapter="'+c.number+'" aria-current="'+(currentSummaryChapter===c.number?'true':'false')+'"><small>Глава '+c.number+' · '+c.time+'</small><strong>'+esc(c.title)+'</strong></button>').join(''));document.querySelectorAll('[data-summary-chapter]').forEach(b=>b.onclick=()=>{const n=Number(b.dataset.summaryChapter);closeSheet();if(!recap)switchRecap(true);jumpSummaryChapter(n);});}
 chapters=v2ChapterMenu;listeningChapters=v2ChapterMenu;$('#chapter').onclick=v2ChapterMenu;$('#listeningChapter').onclick=v2ChapterMenu;
 function jumpSummaryChapter(number){const h=$('#summary-chapter-'+number);if(!h)return;currentSummaryChapter=number;const zoom=phone.getBoundingClientRect().height/812,inset=parseFloat(getComputedStyle(feed).paddingTop);programScroll(sc.scrollTop+(h.getBoundingClientRect().top-phone.getBoundingClientRect().top)/zoom-inset);if(summaryPlayback){audioPosition=readingProgressFraction()*activeAudioDuration();updateMiniPlayer();}}
-const oldReadingFraction=readingProgressFraction;
-readingProgressFraction=function(){if(!recap)return oldReadingFraction();const p=position();if(resumedReadingProgress?.mode===recap&&Math.abs(p.distance-resumedReadingProgress.distance)<.5)return resumedReadingProgress.fraction;return Math.max(0,Math.min(1,p.distance/Math.max(1,p.total)));};
-const oldResumeReading=resumeReadingProgress;
-resumeReadingProgress=function(fraction){if(!recap)return oldResumeReading(fraction);seek(fraction*position().total);resumedReadingProgress={fraction,mode:recap,distance:position().distance};updateProgress();};
+// Every progress bar uses the same location in the active feed, including its inserts.
+// Exclude the movable header inset so showing/hiding the panels does not shift progress.
+function readingScrollRange(){
+ const root=recap?feed:$('#original'),inset=parseFloat(getComputedStyle(root).paddingTop);
+ return{inset,extent:Math.max(0,sc.scrollHeight-sc.clientHeight-inset)};
+}
+readingProgressFraction=function(){
+ const range=readingScrollRange();
+ return range.extent?Math.max(0,Math.min(1,(sc.scrollTop-range.inset)/range.extent)):0;
+};
+resumeReadingProgress=function(value){
+ const fraction=Math.max(0,Math.min(1,Number(value))),range=readingScrollRange();
+ resumedReadingProgress=null;
+ programScroll(fraction>0?range.inset+fraction*range.extent:0);updateProgress();
+};
+seekListening=function(seconds){
+ const duration=activeAudioDuration(),fraction=Math.max(0,Math.min(1,seconds/duration));
+ if(fraction===1)playing=false;
+ resumeReadingProgress(fraction);audioPosition=fraction*duration;
+ updateListening();updateMiniPlayer();
+};
 const baseProgress=updateProgress;
-updateProgress=function(){baseProgress();currentSummaryChapter=recap?activeSummaryChapter():1;$('#chapter span:first-child').innerHTML=audioImage('dc7e6.svg')+'Глава '+currentSummaryChapter;$('#listeningChapter span').textContent='Глава '+currentSummaryChapter;if(recap)$('#percent').textContent=Math.round(readingProgressFraction()*100)+'% конспекта';};
+updateProgress=function(){
+ baseProgress();const fraction=readingProgressFraction();
+ currentSummaryChapter=recap?activeSummaryChapter():1;
+ $('#chapter span:first-child').innerHTML=audioImage('dc7e6.svg')+'Глава '+currentSummaryChapter;
+ $('#listeningChapter span').textContent='Глава '+currentSummaryChapter;
+ $('#seek').value=Math.round(fraction*10000);$('#progress').style.setProperty('--value',fraction*100+'%');
+ $('#percent').textContent=Math.round(fraction*100)+(recap?'% конспекта':'% книги');
+ $('#pagesLeft').textContent='ещё '+Math.max(0,Math.ceil(8*(1-fraction)))+' стр';
+ if(!listeningMode)audioPosition=fraction*activeAudioDuration();
+ updateListening();updateMiniPlayer();
+};
 $('#seek').oninput=e=>resumeReadingProgress(Number(e.target.value)/10000);
 // Summary audio stays in the text, with the paragraph player from 4846:33804.
 const mini=document.createElement('section');mini.id='summaryMiniPlayer';mini.hidden=true;mini.setAttribute('aria-label','Воспроизведение конспекта');
@@ -72,23 +99,21 @@ phone.append(mini);
 let miniSeeking=false;
 const miniSeek=$('#miniSeek');
 miniSeek.oninput=()=>{
- audioPosition=Number(miniSeek.value)/10000*activeAudioDuration();
- if(audioPosition>=activeAudioDuration())playing=false;
- updateMiniPlayer();
+ seekListening(Number(miniSeek.value)/10000*activeAudioDuration());
 };
 miniSeek.addEventListener('pointerdown',()=>{miniSeeking=true;mini.classList.add('seeking');});
 function finishMiniSeek(){miniSeeking=false;mini.classList.remove('seeking');}
 window.addEventListener('pointerup',finishMiniSeek);
 window.addEventListener('pointercancel',finishMiniSeek);
 function updateMiniPlayer(){mini.hidden=!summaryPlayback;phone.classList.toggle('summary-playing',summaryPlayback);if(!summaryPlayback)return;const fraction=Math.max(0,Math.min(1,audioPosition/activeAudioDuration()));mini.style.setProperty('--mini-progress',fraction*100+'%');miniSeek.value=Math.round(fraction*10000);miniSeek.setAttribute('aria-valuetext',Math.round(fraction*100)+'%');$('#miniPause').setAttribute('aria-label',playing?'Пауза':'Воспроизвести');$('#miniPause').innerHTML=audioImage(playing?'63b76.svg':'a23fc.svg');}
-function startSummaryPlayback(){if(listeningMode)returnToReading({keepReadingPosition:true});const starting=!summaryPlayback;summaryPlayback=true;playing=true;paused=false;if(starting)audioPosition=readingProgressFraction()*activeAudioDuration();updateAudio();updateMiniPlayer();}
-function stopSummaryPlayback(){summaryPlayback=false;playing=false;paused=false;updateAudio();updateMiniPlayer();updateOriginalAssist();}
+function startSummaryPlayback(){if(listeningMode)returnToReading({keepReadingPosition:true});const starting=!summaryPlayback;summaryPlayback=true;playing=true;paused=false;updateMiniPlayer();if(starting)audioPosition=readingProgressFraction()*activeAudioDuration();updateAudio();updateProgress();}
+function stopSummaryPlayback(){summaryPlayback=false;playing=false;paused=false;updateAudio();updateMiniPlayer();updateProgress();updateOriginalAssist();}
 const openFullAudio=openListening;
 openListening=function(){if(recap){startSummaryPlayback();showControls(true);return;}stopSummaryPlayback();syncSharedNotes();openFullAudio();renderBookAudioNotes();};$('#listen').onclick=openListening;
 const switchBeforeV2=switchRecap;
 switchRecap=function(on,options={}){selectReadingMode(on?'summary':bookMode,options);};
 $('#miniPause').onclick=()=>{playing=!playing;updateMiniPlayer();};$('#miniClose').onclick=stopSummaryPlayback;$('#miniNotes').onclick=()=>openNote();
-let lastMiniTick=Date.now();setInterval(()=>{const now=Date.now(),elapsed=Math.min(2,(now-lastMiniTick)/1000);lastMiniTick=now;if(!summaryPlayback||!playing||miniSeeking)return;if(sleepUntil&&now>=sleepUntil){playing=false;sleepUntil=null;}else audioPosition=Math.min(activeAudioDuration(),audioPosition+elapsed*audioRate);if(audioPosition>=activeAudioDuration())playing=false;updateMiniPlayer();},1000);
+let lastMiniTick=Date.now();setInterval(()=>{const now=Date.now(),elapsed=Math.min(2,(now-lastMiniTick)/1000);lastMiniTick=now;if(!summaryPlayback||!playing||miniSeeking)return;if(sleepUntil&&now>=sleepUntil){playing=false;sleepUntil=null;}else seekListening(audioPosition+elapsed*audioRate);if(audioPosition>=activeAudioDuration())playing=false;updateMiniPlayer();},1000);
 sc.addEventListener('scroll',()=>{updateProgress();if(summaryPlayback)updateMiniPlayer();},{passive:true});
 // One note record owns every rendering, including its mirror in the other reading mode.
 function allUserNotes(){return [...noteRecords.values(),...audioNoteRecords.values()];}
@@ -152,7 +177,8 @@ function selectReadingMode(mode,options={}){
  syncSharedNotes();
  if(changed&&!options.target){resumedReadingProgress=null;restoreReadingPlace(modeReadingPlaces.get(mode));}
  if(mode==='summary'&&!wasRecap){
-  audioPosition=(wasAudio?audioFraction:readingProgressFraction())*activeAudioDuration();updateMiniPlayer();
+  if(wasAudio)resumeReadingProgress(audioFraction);
+  audioPosition=readingProgressFraction()*activeAudioDuration();updateMiniPlayer();
  }
  updateProgress();updateOriginalAssist();
 }
