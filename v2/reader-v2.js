@@ -145,8 +145,8 @@ function selectReadingMode(mode,options={}){
   densityBeforeModes(options.densityValue??(mode==='original'?0:lastInsertionDensity));
   if(density>0)lastInsertionDensity=density;
  }
- if(mode==='summary'&&!wasRecap){
-  if(wasAudio)returnToReading({keepReadingPosition:true});
+ if(mode==='summary'&&!wasRecap&&wasAudio){
+  returnToReading({keepReadingPosition:true});
   startSummaryPlayback();
  }
  syncSharedNotes();
