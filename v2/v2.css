@@ -18,7 +18,7 @@
 .compact-insert .choice{padding:14px 12px;min-height:48px;font:500 15px/20px YS,sans-serif;border:0;border-radius:12px;background:var(--soft);display:flex;justify-content:space-between;align-items:center;width:100%;margin:0;text-align:left}
 .compact-insert .choice[aria-pressed=true]{background:var(--elements20)}
 .price-tags{width:221px;display:flex;flex-direction:column;gap:10px;margin:0 auto}
-.price-tags>div{background:var(--soft);mask:url('assets/cec50.svg') center/100% 100% no-repeat;height:49px;display:flex;gap:16px;align-items:center;justify-content:center;font:400 18px/24px YS}
+.price-tags>div{background:transparent url('assets/cec50.svg') center/100% 100% no-repeat;color:var(--ink);height:49px;display:flex;gap:16px;align-items:center;justify-content:center;font:400 18px/24px YS}
 .price-tags b{font-weight:500}.price-tags del{opacity:.5}
 .delivery-question,.delivery-result{display:flex;flex-direction:column;gap:12px}.delivery-question[hidden],.delivery-result[hidden]{display:none}
 #original>.original-section{padding-left:16px;padding-right:16px}
