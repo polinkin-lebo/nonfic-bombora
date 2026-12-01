@@ -168,6 +168,8 @@ updateOriginalDensityUI=function(){
  $('#originalDensityFill').style.width=(density===0?0:edge)+'px';$('#originalDensityFilledTicks').style.clipPath='inset(0 '+Math.max(0,Math.min(240,262-(density===0?0:edge)))+'px 0 0)';$('#originalDensityThumb').style.left=(edge-12)+'px';
  $('#originalDensityCaption').textContent=densityCaption();$('#originalDensity').hidden=!originalDensityOpen;$('#originalDensityCaption').hidden=!originalDensityOpen;originalAssist.classList.toggle('expanded',originalDensityOpen);phone.classList.toggle('original-density-open',originalDensityOpen);$('#originalLumen').setAttribute('aria-expanded',String(originalDensityOpen));
 };
+// The bottom action row is a prototype: only notes and the read/listen switch are interactive.
+for(const id of ['bookmark','typeSettings','aiSettings','listeningBookmark','listeningDevice','listeningAi']){const button=$('#'+id);button.disabled=true;button.onclick=null;}
 applyDensity();updateMiniPlayer();updateOriginalDensityUI();updateListening();
 // No demo notes in the personal audiobook lane: only the reader's saved notes.
 selectReadingMode('enriched');showControls(true);programScroll(0);document.fonts.ready.then(updateProgress);
