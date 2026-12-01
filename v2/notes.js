@@ -83,7 +83,7 @@ function openNote(record=null,selection=null,options={}){
 }
 function closeNote(){
  const session=activeNote;if(!session)return null;
- if(session.context!=='audio'&&Math.abs(sc.scrollTop-session.openedScroll)>1){const inset=parseFloat(getComputedStyle(recap?$('#feed'):$('#original')).paddingTop);session.view.scroll=Math.max(0,sc.scrollTop+session.view.readingInset-inset);if(!session.record&&!session.selection)session.anchor=noteInsertionAnchor();}
+ if(session.context!=='audio'&&Math.abs(sc.scrollTop-session.openedScroll)>1){const inset=parseFloat(getComputedStyle(recap?$('#feed'):$('#original')).paddingTop);session.view.scroll=Math.max(0,sc.scrollTop+session.view.readingInset-inset);if(!session.record&&!session.selection&&!session.freezeAudioAnchor)session.anchor=noteInsertionAnchor();}
  activeNote=null;noteField.blur();noteWorkspace.hidden=true;phone.classList.remove('note-editing');
  for(const {element,previous} of session.inert)element.inert=previous;
  restoreNoteView(session.view);if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();return session;
@@ -128,7 +128,7 @@ function saveNote({keepView=false}={}){
  const session=closeNote();let record=session.record;
  if(record){record.text=value;if(record.onSave)record.onSave(value);else record.block.querySelector('.note-copy').textContent=value;}
  else if(session.context==='audio'){record=createAudioNoteRecord(session,value);}
- else {record={id:'reader-note-'+(++noteSequence),text:value,mode:recap,anchors:typeof sharedNoteAnchors==='function'?sharedNoteAnchors(session.anchor,recap?$('#feed'):$('#original')):null,selection:session.selection?{mode:session.selection.mode,start:session.selection.start,end:session.selection.end}:null};noteRecords.set(record.id,record);insertNoteBlock(session.anchor,makeNoteBlock(record));}
+ else {record={id:'reader-note-'+(++noteSequence),text:value,mode:recap,anchors:session.sharedAnchors??(typeof sharedNoteAnchors==='function'?sharedNoteAnchors(session.anchor,recap?$('#feed'):$('#original')):null),selection:session.selection?{mode:session.selection.mode,start:session.selection.start,end:session.selection.end}:null};noteRecords.set(record.id,record);insertNoteBlock(session.anchor,makeNoteBlock(record));}
  if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();
  noteSaved=true;updateProgress();if(keepView)return;if(record.context==='audio'){record.focusAfterSave?.focus({preventScroll:true});return;}
  const zoom=phone.getBoundingClientRect().height/812,top=record.block.getBoundingClientRect().top;

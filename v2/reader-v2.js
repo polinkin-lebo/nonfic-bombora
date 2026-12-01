@@ -112,7 +112,7 @@ const openFullAudio=openListening;
 openListening=function(){if(recap){startSummaryPlayback();showControls(true);return;}stopSummaryPlayback();syncSharedNotes();openFullAudio();renderBookAudioNotes();};$('#listen').onclick=openListening;
 const switchBeforeV2=switchRecap;
 switchRecap=function(on,options={}){selectReadingMode(on?'summary':bookMode,options);};
-$('#miniPause').onclick=()=>{playing=!playing;updateMiniPlayer();};$('#miniClose').onclick=stopSummaryPlayback;$('#miniNotes').onclick=()=>openNote();
+$('#miniPause').onclick=()=>{playing=!playing;updateMiniPlayer();};$('#miniClose').onclick=stopSummaryPlayback;$('#miniNotes').onclick=()=>openNote(null,null,{audioSnapshot:true});
 let lastMiniTick=Date.now();setInterval(()=>{const now=Date.now(),elapsed=Math.min(2,(now-lastMiniTick)/1000);lastMiniTick=now;if(!summaryPlayback||!playing||miniSeeking)return;if(sleepUntil&&now>=sleepUntil){playing=false;sleepUntil=null;}else seekListening(audioPosition+elapsed*audioRate);if(audioPosition>=activeAudioDuration())playing=false;updateMiniPlayer();},1000);
 sc.addEventListener('scroll',()=>{updateProgress();if(summaryPlayback)updateMiniPlayer();},{passive:true});
 // One note record owns every rendering, including its mirror in the other reading mode.
@@ -173,10 +173,10 @@ function appendMirroredNote(record,target){
 // Freeze an audio note's location when the editor opens, while playback may continue.
 const openNoteBeforeSharedAnchors=openNote;
 openNote=function(record=null,selection=null,options={}){
- const audio=!record&&(options.context==='audio'),anchors=audio?sharedNoteAnchors(noteInsertionAnchor(),recap?feed:$('#original')):null;
+ const audio=!record&&(options.context==='audio'||options.audioSnapshot),anchors=audio?sharedNoteAnchors(noteInsertionAnchor(),recap?feed:$('#original')):null;
  const fraction=audioPosition/activeAudioDuration();
  openNoteBeforeSharedAnchors(record,selection,options);
- if(audio&&activeNote){activeNote.sharedAnchors=anchors;activeNote.audioFraction=fraction;}
+ if(audio&&activeNote){activeNote.sharedAnchors=anchors;activeNote.audioFraction=fraction;activeNote.freezeAudioAnchor=true;}
 };
 function syncSharedNotes(){
  const records=allUserNotes(),alive=new Set(records.map(r=>r.id));
@@ -197,7 +197,7 @@ createAudioNoteRecord=function(session,value){
  audioNoteRecords.set(record.id,record);refreshCreatedAudioNotes(record.id,true);return record;
 };
 const saveBeforeV2=saveNote;
-saveNote=function(options={}){const session=activeNote,ratio=readingProgressFraction();saveBeforeV2(options);if(session&&!activeNote){for(const record of allUserNotes())if(record.anchorFraction===undefined)record.anchorFraction=ratio;syncSharedNotes();}};$('#noteConfirm').onclick=saveNote;
+saveNote=function(options={}){const session=activeNote,ratio=readingProgressFraction();saveBeforeV2(options);if(session&&!activeNote){for(const record of allUserNotes())if(record.anchorFraction===undefined)record.anchorFraction=session.audioFraction??ratio;syncSharedNotes();}};$('#noteConfirm').onclick=saveNote;
 const deleteBeforeV2=deleteReaderNote;
 deleteReaderNote=function(record){if(record.context==='audio'){for(const block of record.mirrors||[])removeSharedNoteBlock(block);record.mirrors=[];deleteAudioNote(record);return;}for(const block of record.mirrors||[])removeSharedNoteBlock(block);record.mirrors=[];deleteBeforeV2(record);};
 const refreshBeforeV2=refreshAudioNotes;
