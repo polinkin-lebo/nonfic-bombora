@@ -55,9 +55,6 @@
 #originalDensity{bottom:20px;border:0;background:rgba(250,244,225,.7);box-shadow:0 1px 10px #0000001a}
 #originalDensityCaption{bottom:63px;font:12px/17px YS}
 .original-density-track{width:283px}
-.original-density-ticks{width:283px;height:20px;background:url('assets/7741e.svg') center/100% 100% no-repeat}
-.original-density-ticks i{display:none}
-#originalDensityThumb{background:var(--bg);box-shadow:0 1px 2px #0002;filter:none;backdrop-filter:none}
 #listening{padding-bottom:20px}
 .listening-cover-area{padding:0;min-height:315px}
 #audioBookDeck{padding:0 16px 0 30px;scroll-padding-left:16px}
@@ -69,13 +66,12 @@
 #feed>.reader-section p,#original>.original-section p{font-size:var(--reader-size);line-height:var(--reader-line)}
 .compact-insert .choice{font-size:14px;line-height:19px}
 .compact-insert .choice b{font-size:16px;line-height:21px}
-.original-density-track>.original-density-ticks{background:none}
+/* Keep tick geometry independent of the fill and draw a solid, crisp thumb. */
+.original-density-track>.original-density-ticks{left:22px;top:4px;width:240px;height:12px;background:none}
 .original-density-track>.original-density-ticks i{display:block}
-#originalDensityThumb{border:0;box-shadow:none;background:transparent url('assets/40008.svg') center/44px 44px no-repeat;overflow:visible}
-#originalDensityThumb{background:none}
-#originalDensityThumb:after{content:'';position:absolute;left:-10px;top:-9px;width:44px;height:44px;background:url('assets/40008.svg') center/44px 44px no-repeat;pointer-events:none}
-.original-density-track>#originalDensityFilledTicks{background:url('assets/7741e.svg') center/240px 11.8519px no-repeat}
-#originalDensityFilledTicks i{display:none}
+#originalDensityThumb{z-index:2;background:var(--bg);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);box-shadow:0 1px 2px #0002;filter:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+#originalDensityThumb:after{content:none}
+
 
 /* Figma 4846:33389: the inactive track uses elements5, including its original thumb shadow. */
 #recapToggle[aria-checked=false]{background:transparent;box-shadow:none}

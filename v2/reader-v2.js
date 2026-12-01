@@ -130,7 +130,7 @@ $('#aiSettings').onclick=()=>{sheet('<h2>Вид ленты</h2>'+[['original','�
 $('#originalLumen img').src=asset('9bd74.svg');
 updateOriginalDensityUI=function(){
  $('#originalDensityInput').value=density;const edge=12+259*density/100;
- $('#originalDensityFill').style.width=(density===0?0:edge)+'px';$('#originalDensityFilledTicks').style.clipPath='inset(0 '+Math.max(0,283-edge)+'px 0 0)';$('#originalDensityThumb').style.left=(edge-12)+'px';
+ $('#originalDensityFill').style.width=(density===0?0:edge)+'px';$('#originalDensityFilledTicks').style.clipPath='inset(0 '+Math.max(0,Math.min(240,262-(density===0?0:edge)))+'px 0 0)';$('#originalDensityThumb').style.left=(edge-12)+'px';
  $('#originalDensityCaption').textContent=densityCaption();$('#originalDensity').hidden=!originalDensityOpen;$('#originalDensityCaption').hidden=!originalDensityOpen;originalAssist.classList.toggle('expanded',originalDensityOpen);phone.classList.toggle('original-density-open',originalDensityOpen);$('#originalLumen').setAttribute('aria-expanded',String(originalDensityOpen));
 };
 applyDensity();updateMiniPlayer();updateOriginalDensityUI();updateListening();
