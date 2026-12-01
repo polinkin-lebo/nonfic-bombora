@@ -87,3 +87,52 @@
 #miniSeek::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--bg);opacity:0;transition:opacity .12s}
 .mini-seek:hover #miniSeek::-webkit-slider-thumb,#miniSeek:focus-visible::-webkit-slider-thumb,.seeking #miniSeek::-webkit-slider-thumb{opacity:1}
 .mini-seek:hover #miniSeek::-moz-range-thumb,#miniSeek:focus-visible::-moz-range-thumb,.seeking #miniSeek::-moz-range-thumb{opacity:1}
+
+/* Insert auto-layout from Figma 4846:32631 and 4846:32722. */
+#original{display:flex;flex-direction:column;align-items:center;gap:20px;padding:calc(var(--reading-inset,92px) + 8px) 16px 240px}
+#original>.original-section{width:100%;padding:0;margin:0}
+#original>.original-section p{margin:0}
+#original>.original-insert{width:100%;padding:0;margin:0}
+#original>.original-insert>.v2-insert-card{width:100%;display:flex;flex-direction:column;align-items:center;gap:16px;padding:20px 16px;border-radius:16px;text-align:center;overflow:hidden}
+#original>.original-insert>.v2-insert-card>*,.v2-insert-card .illustration-heading,.v2-insert-card .video-info{width:100%}
+#original .v2-insert-card h2,#original .v2-insert-card h3,#original .v2-insert-card p,#original .v2-insert-card .eyebrow{text-align:center;margin:0}
+#original .v2-insert-card .eyebrow,.compact-insert .eyebrow{font:500 11px/15px YS;letter-spacing:1px;color:var(--muted);text-transform:uppercase}
+#original .v2-insert-card h2{font:600 22px/22px Books,serif}
+#original .v2-insert-card p{font:400 15px/20px YS}
+#original .v2-insert-card>.eyebrow{font:500 11px/15px YS;letter-spacing:1px}
+#original .v2-choice-card,#original>.original-insert>.v2-video-card{gap:14px}
+#original .v2-choice-card .options{width:100%;gap:6px;margin:0}
+#original .v2-choice-card .choice{padding:14px 12px;border:0;min-height:49px;align-items:flex-start;font:500 14px/19px YS}
+#original .v2-choice-card .choice b{flex:0 0 48px;text-align:right;font:500 16px/21px YS}
+#original .v2-insert-card .illustration-heading{display:flex;flex-direction:column;gap:8px}
+#original .v2-insert-card .description{white-space:normal}
+#original .book-illusion{display:flex;align-items:center;justify-content:center;gap:20px;padding:2px 11px;margin:0;width:311px;height:110px;border:0;flex:none}
+#original .book-illusion img{display:block;position:static;flex:none;max-width:none;transition:clip-path .2s}
+#original .book-illusion.revealed img{clip-path:circle(14px at 50% 50%)}
+#original .v2-illustration-card .illustration-note{font:400 14px/19px YS!important;margin:0!important}
+#original .v2-video-card .video-cover{width:311px;height:154px;margin:0;flex:none}
+#original .v2-video-card .video-cover>img{width:311px;height:154px;object-fit:cover}
+#original .v2-video-card .video-play{width:48px;height:48px}
+#original .v2-video-card .video-play img{width:24px;height:24px}
+#original .v2-video-card .video-info h3{font:500 17px/23px YS}
+#original .v2-video-card .video-info small{font:400 12px/16px YS;color:var(--muted)}
+#original .v2-coffee-card .coffee-scene{padding:0;margin:0;background:transparent;border-radius:0;height:107px;display:grid;place-items:center;flex:none}
+#original .v2-coffee-card .cups{width:233px;height:107px;margin:0;gap:50px;justify-content:center;align-items:flex-end}
+#original .v2-coffee-card .cup{font:500 11px/15px YS;gap:8px;flex:none}
+#original .v2-coffee-card .cup-art img{left:-1.5px;top:-1.5px}
+#original .v2-coffee-card .coffee-description{width:268px;font:400 14px/19px YS!important}
+.compact-insert>.card{align-items:stretch}
+.compact-insert .eyebrow{width:100%;margin:0;text-align:center}
+#feed .compact-insert:not(.anchor-insert):not(.delivery-insert) h2{line-height:22px}
+#feed .anchor-insert>.card,#feed .delivery-insert>.card{padding:16px;gap:12px}
+#feed .anchor-insert h2{margin-bottom:-4px}
+#feed .delivery-insert .choice{min-height:48px;align-items:center;font:500 14px/20px YS}
+#feed .delivery-insert .choice b{font:500 14px/20px YS;flex:0 0 64px;text-align:right}
+#feed .delivery-insert .delivery-reset{width:100%;margin:0;padding:10px 12px;min-height:40px;border-radius:22px;font:500 14px/20px YS}
+#original>.original-insert>.v2-choice-card{gap:14px}
+#original>.user-note-section{width:100%;padding:0}
+.price-tags>div{position:relative;display:block}
+.price-tags del,.price-tags b{position:absolute;top:12.5px;width:82px;margin:0;text-align:center;line-height:24px}
+.price-tags del{left:44.5px}
+.price-tags b{left:115.5px}
+.price-tags>div+div b{left:73.5px}
