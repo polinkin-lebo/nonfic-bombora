@@ -794,7 +794,7 @@ function saveNote({keepView=false}={}){
  const session=closeNote();let record=session.record;
  if(record){record.text=value;if(record.onSave)record.onSave(value);else record.block.querySelector('.note-copy').textContent=value;}
  else if(session.context==='audio'){record=createAudioNoteRecord(session,value);}
- else {record={id:'reader-note-'+(++noteSequence),text:value,mode:recap,selection:session.selection?{mode:session.selection.mode,start:session.selection.start,end:session.selection.end}:null};noteRecords.set(record.id,record);insertNoteBlock(session.anchor,makeNoteBlock(record));}
+ else {record={id:'reader-note-'+(++noteSequence),text:value,mode:recap,anchors:typeof sharedNoteAnchors==='function'?sharedNoteAnchors(session.anchor,recap?$('#feed'):$('#original')):null,selection:session.selection?{mode:session.selection.mode,start:session.selection.start,end:session.selection.end}:null};noteRecords.set(record.id,record);insertNoteBlock(session.anchor,makeNoteBlock(record));}
  if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();
  noteSaved=true;updateProgress();if(keepView)return;if(record.context==='audio'){record.focusAfterSave?.focus({preventScroll:true});return;}
  const zoom=phone.getBoundingClientRect().height/812,top=record.block.getBoundingClientRect().top;
@@ -1321,17 +1321,70 @@ let lastMiniTick=Date.now();setInterval(()=>{const now=Date.now(),elapsed=Math.m
 sc.addEventListener('scroll',()=>{updateProgress();if(summaryPlayback)updateMiniPlayer();},{passive:true});
 // One note record owns every rendering, including its mirror in the other reading mode.
 function allUserNotes(){return [...noteRecords.values(),...audioNoteRecords.values()];}
+function sharedNoteParagraphs(root){return [...root.querySelectorAll('.reader-section p')];}
+function sharedNoteTextOffset(paragraphs,anchor){
+ let offset=0;for(const p of paragraphs){if(p===anchor.paragraph)return offset+Math.min(p.textContent.length,anchor.offset);offset+=p.textContent.length;}
+ return offset;
+}
+function sentenceAnchorAt(paragraphs,value){
+ let remaining=Math.max(0,value);
+ for(let i=0;i<paragraphs.length;i++){
+  const paragraph=paragraphs[i],copy=paragraph.textContent;
+  if(remaining>copy.length&&i<paragraphs.length-1){remaining-=copy.length;continue;}
+  const at=Math.min(copy.length,remaining);
+  const sentences=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter('ru',{granularity:'sentence'}).segment(copy)]:[...copy.matchAll(/[^.!?…]+[.!?…]+[»”"\)]*\s*|.+$/gu)].map(m=>({index:m.index,segment:m[0]}));
+  const sentence=sentences.find(part=>part.index+part.segment.length>=at);
+  return{paragraph,offset:sentence?sentence.index+sentence.segment.length:copy.length};
+ }
+ return null;
+}
+function chapterParagraphs(chapter){
+ let current=1;const result=[];
+ for(const section of feed.children){if(section.matches('.summary-chapter-heading'))current=Number(section.dataset.chapter);else if(current===chapter&&section.matches('.reader-section'))result.push(...section.querySelectorAll('p'));}
+ return result;
+}
+function sharedNoteAnchors(anchor,source){
+ if(!anchor)return null;
+ const sourceParagraphs=sharedNoteParagraphs(source),sourceOffset=sharedNoteTextOffset(sourceParagraphs,anchor);
+ const sourceLength=sourceParagraphs.reduce((sum,p)=>sum+p.textContent.length,0)||1;
+ const target=source===feed?$('#original'):feed;
+ // The available book excerpt is chapter 1; map it within chapter 1 of the synopsis.
+ const targetParagraphs=source===feed?sharedNoteParagraphs(target):chapterParagraphs(1);
+ let sourceFraction=sourceOffset/sourceLength;
+ if(source===feed){const firstChapter=chapterParagraphs(1);if(firstChapter.includes(anchor.paragraph))sourceFraction=sharedNoteTextOffset(firstChapter,anchor)/Math.max(1,firstChapter.reduce((sum,p)=>sum+p.textContent.length,0));}
+ const targetLength=targetParagraphs.reduce((sum,p)=>sum+p.textContent.length,0);
+ const targetAnchor=sentenceAnchorAt(targetParagraphs,sourceFraction*targetLength);
+ return{[source.id]:sourceOffset,[target.id]:targetAnchor?sharedNoteTextOffset(sharedNoteParagraphs(target),targetAnchor):0};
+}
+function removeSharedNoteBlock(block){
+ const previous=block.previousElementSibling,next=block.nextElementSibling;block.remove();
+ if(previous?.matches('.reader-section')&&next?.matches('.reader-section[data-note-continuation]')){
+  const first=next.firstElementChild;
+  if(first?.dataset.noteJoinsPrevious==='true'&&previous.lastElementChild?.matches('p')){previous.lastElementChild.append(...first.childNodes);first.remove();}
+  previous.append(...next.childNodes);next.remove();
+ }
+}
 function appendMirroredNote(record,target){
- const paragraphs=[...target.querySelectorAll('.reader-section')];if(!paragraphs.length)return;
- const fraction=record.anchorFraction??0,index=Math.min(paragraphs.length-1,Math.floor(fraction*paragraphs.length));
+ const paragraphs=sharedNoteParagraphs(target);if(!paragraphs.length)return;
+ const length=paragraphs.reduce((sum,p)=>sum+p.textContent.length,0);
+ const offset=record.anchors?.[target.id]??(record.anchorFraction??0)*length;
+ const anchor=sentenceAnchorAt(paragraphs,offset);if(!anchor)return;
  const primary=record.block,block=makeNoteBlock(record);record.block=primary;
  block.id=record.id+'-mirror-'+target.id;block.classList.add('shared-note-mirror');
  block.dataset.sharedNote=record.id;block.dataset.readingMode=target===feed?'summary':'original';
- paragraphs[index].after(block);record.mirrors.push(block);
+ insertNoteBlock(anchor,block);record.mirrors.push(block);
 }
+// Freeze an audio note's location when the editor opens, while playback may continue.
+const openNoteBeforeSharedAnchors=openNote;
+openNote=function(record=null,selection=null,options={}){
+ const audio=!record&&(options.context==='audio'),anchors=audio?sharedNoteAnchors(noteInsertionAnchor(),recap?feed:$('#original')):null;
+ const fraction=audioPosition/activeAudioDuration();
+ openNoteBeforeSharedAnchors(record,selection,options);
+ if(audio&&activeNote){activeNote.sharedAnchors=anchors;activeNote.audioFraction=fraction;}
+};
 function syncSharedNotes(){
  const records=allUserNotes(),alive=new Set(records.map(r=>r.id));
- document.querySelectorAll('.shared-note-mirror').forEach(el=>{if(!alive.has(el.dataset.sharedNote))el.remove();});
+ document.querySelectorAll('.shared-note-mirror').forEach(el=>{if(!alive.has(el.dataset.sharedNote))removeSharedNoteBlock(el);});
  for(const record of records){
   record.mirrors=(record.mirrors||[]).filter(n=>n.isConnected);
   for(const root of [feed,$('#original')]){
@@ -1343,14 +1396,14 @@ function syncSharedNotes(){
 }
 // Set the source location before the first render, so audio notes do not default to the beginning.
 createAudioNoteRecord=function(session,value){
- const record={id:'audio-note-'+(++audioNoteSequence),text:value,context:'audio',afterEntry:session.afterEntry,anchorFraction:Math.max(0,Math.min(1,audioPosition/activeAudioDuration()))};
+ const record={id:'audio-note-'+(++audioNoteSequence),text:value,context:'audio',afterEntry:session.afterEntry,anchorFraction:Math.max(0,Math.min(1,session.audioFraction??audioPosition/activeAudioDuration())),anchors:session.sharedAnchors??sharedNoteAnchors(noteInsertionAnchor(),recap?feed:$('#original'))};
  record.onSave=()=>refreshCreatedAudioNotes(record.id,true);
  audioNoteRecords.set(record.id,record);refreshCreatedAudioNotes(record.id,true);return record;
 };
 const saveBeforeV2=saveNote;
 saveNote=function(options={}){const session=activeNote,ratio=readingProgressFraction();saveBeforeV2(options);if(session&&!activeNote){for(const record of allUserNotes())if(record.anchorFraction===undefined)record.anchorFraction=ratio;syncSharedNotes();}};$('#noteConfirm').onclick=saveNote;
 const deleteBeforeV2=deleteReaderNote;
-deleteReaderNote=function(record){if(record.context==='audio'){for(const block of record.mirrors||[])block.remove();record.mirrors=[];deleteAudioNote(record);return;}for(const block of record.mirrors||[])block.remove();record.mirrors=[];deleteBeforeV2(record);};
+deleteReaderNote=function(record){if(record.context==='audio'){for(const block of record.mirrors||[])removeSharedNoteBlock(block);record.mirrors=[];deleteAudioNote(record);return;}for(const block of record.mirrors||[])removeSharedNoteBlock(block);record.mirrors=[];deleteBeforeV2(record);};
 const refreshBeforeV2=refreshAudioNotes;
 refreshAudioNotes=function(){syncSharedNotes();renderBookAudioNotes();};
 const refreshCreatedBeforeV2=refreshCreatedAudioNotes;

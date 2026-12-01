@@ -128,7 +128,7 @@ function saveNote({keepView=false}={}){
  const session=closeNote();let record=session.record;
  if(record){record.text=value;if(record.onSave)record.onSave(value);else record.block.querySelector('.note-copy').textContent=value;}
  else if(session.context==='audio'){record=createAudioNoteRecord(session,value);}
- else {record={id:'reader-note-'+(++noteSequence),text:value,mode:recap,selection:session.selection?{mode:session.selection.mode,start:session.selection.start,end:session.selection.end}:null};noteRecords.set(record.id,record);insertNoteBlock(session.anchor,makeNoteBlock(record));}
+ else {record={id:'reader-note-'+(++noteSequence),text:value,mode:recap,anchors:typeof sharedNoteAnchors==='function'?sharedNoteAnchors(session.anchor,recap?$('#feed'):$('#original')):null,selection:session.selection?{mode:session.selection.mode,start:session.selection.start,end:session.selection.end}:null};noteRecords.set(record.id,record);insertNoteBlock(session.anchor,makeNoteBlock(record));}
  if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();
  noteSaved=true;updateProgress();if(keepView)return;if(record.context==='audio'){record.focusAfterSave?.focus({preventScroll:true});return;}
  const zoom=phone.getBoundingClientRect().height/812,top=record.block.getBoundingClientRect().top;
