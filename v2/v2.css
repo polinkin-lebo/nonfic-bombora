@@ -136,3 +136,5 @@
 .price-tags del{left:44.5px}
 .price-tags b{left:115.5px}
 .price-tags>div+div b{left:73.5px}
+
+.note-action:focus,.note-action:focus-visible{outline:none}
