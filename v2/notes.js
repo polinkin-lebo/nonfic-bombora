@@ -75,7 +75,7 @@ function openNote(record=null,selection=null,options={}){
  if(activeNote)return;
  const context=options.context||record?.context,anchor=record||context==='audio'?null:selection?.anchor||noteInsertionAnchor();if(!record&&!anchor&&context!=='audio')return;
  const view=noteViewState();closeSheet();if(context!=='audio')showControls(true);
- activeNote={record,anchor,selection,context,audioMode:options.audioMode,afterEntry:options.afterEntry,view,openedScroll:sc.scrollTop,inert:[$('#header'),$('#footer'),$('#audioDock'),$('#listening'),$('#audioFullscreen')].filter(Boolean).map(element=>({element,previous:element.inert}))};noteField.value=record?record.text:'';noteKeyLayout='letters';noteShift=false;
+ activeNote={record,anchor,selection,context,audioMode:options.audioMode,afterEntry:options.afterEntry,view,openedScroll:sc.scrollTop,inert:[$('#header'),$('#footer'),$('#audioDock'),$('#summaryMiniPlayer'),$('#listening'),$('#audioFullscreen')].filter(Boolean).map(element=>({element,previous:element.inert}))};noteField.value=record?record.text:'';noteKeyLayout='letters';noteShift=false;
  noteWorkspace.setAttribute('aria-label',record?'Редактирование заметки':'Создание заметки');noteWorkspace.hidden=false;phone.classList.add('note-editing');
  for(const {element} of activeNote.inert)element.inert=true;
  if(typeof refreshNoteHighlights==='function')refreshNoteHighlights();

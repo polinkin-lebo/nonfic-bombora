@@ -7,7 +7,7 @@ def uri(path):
     return 'data:' + mime + ';base64,' + base64.b64encode(path.read_bytes()).decode()
 
 html = (root / 'index.html').read_text()
-for name in ['reader.css', 'data.js', 'summary-extra.js', 'original.js', 'carousels.js', 'reader.js', 'notifications.js', 'listening.js', 'notes.js', 'selection.js', 'original-assist.js', 'audio-examples.js', 'audio-summary.js', 'audio-notes.js', 'reader-v2.js']:
+for name in ['reader.css', 'v2.css', 'data.js', 'summary-extra.js', 'original.js', 'carousels.js', 'reader.js', 'notifications.js', 'listening.js', 'notes.js', 'selection.js', 'original-assist.js', 'audio-examples.js', 'audio-summary.js', 'audio-notes.js', 'reader-v2.js']:
     digest = hashlib.sha256((root / name).read_bytes()).hexdigest()[:10]
     html = re.sub(r'(?<=")' + re.escape(name) + r'(?:\?v=[^"]*)?(?=")', name + '?v=' + digest, html)
 (root / 'index.html').write_text(html)
@@ -23,6 +23,7 @@ for name in ['data.js', 'summary-extra.js', 'original.js', 'carousels.js', 'read
 for path in (root / 'assets').iterdir():
     standalone = standalone.replace('assets/' + path.name, uri(path))
 extra_css=(root / 'v2.css').read_text()
-standalone=standalone.replace('<link rel="stylesheet" href="v2.css">','<style>'+extra_css+'</style>')
+extra_css=re.sub(r"url\('([^']+)'\)", lambda m: "url('" + uri(root / m[1]) + "')", extra_css)
+standalone=re.sub(r'<link rel="stylesheet" href="v2.css(?:\?[^"]*)?">',lambda m:'<style>'+extra_css+'</style>',standalone)
 (root / 'standalone.html').write_text(standalone)
 print('Built standalone.html:', len(standalone.encode()), 'bytes')
