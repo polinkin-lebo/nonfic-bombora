@@ -64,14 +64,33 @@ function readingScrollRange(){
  const root=recap?feed:$('#original'),inset=parseFloat(getComputedStyle(root).paddingTop);
  return{inset,extent:Math.max(0,sc.scrollHeight-sc.clientHeight-inset)};
 }
+function sharedChapterTimings(){
+ const weights=V2_CHAPTERS.map(c=>Number.parseFloat(c.time)||1),total=weights.reduce((a,b)=>a+b,0);let start=0;
+ return V2_CHAPTERS.map((chapter,i)=>{const entry={number:chapter.number,start,end:start+weights[i]/total};start=entry.end;return entry;});
+}
+function sharedChapterPosition(value){
+ const fraction=Math.max(0,Math.min(1,value)),chapters=sharedChapterTimings();
+ const chapter=chapters.find(c=>fraction<c.end)||chapters.at(-1);
+ return{...chapter,local:Math.max(0,Math.min(1,(fraction-chapter.start)/(chapter.end-chapter.start)))};
+}
+function summaryScrollChapters(range){
+ const zoom=phone.getBoundingClientRect().height/812,top=phone.getBoundingClientRect().top;
+ const rows=sharedChapterTimings().map(c=>{const heading=$('#summary-chapter-'+c.number);return{...c,scroll:Math.max(0,Math.min(range.extent,sc.scrollTop+(heading.getBoundingClientRect().top-top)/zoom-range.inset-200))};});
+ rows[0].scroll=0;return rows.map((row,i)=>({...row,scrollEnd:rows[i+1]?.scroll??range.extent}));
+}
 readingProgressFraction=function(){
- const range=readingScrollRange();
- return range.extent?Math.max(0,Math.min(1,(sc.scrollTop-range.inset)/range.extent)):0;
+ const range=readingScrollRange();if(!range.extent)return 0;
+ const at=Math.max(0,Math.min(range.extent,sc.scrollTop-range.inset));
+ if(!recap)return at/range.extent;
+ const rows=summaryScrollChapters(range),chapter=[...rows].reverse().find(c=>at>=c.scroll)||rows[0];
+ const local=(at-chapter.scroll)/Math.max(1,chapter.scrollEnd-chapter.scroll);
+ return Math.max(0,Math.min(1,chapter.start+local*(chapter.end-chapter.start)));
 };
 resumeReadingProgress=function(value){
- const fraction=Math.max(0,Math.min(1,Number(value))),range=readingScrollRange();
+ const fraction=Math.max(0,Math.min(1,Number(value))),range=readingScrollRange();let offset=fraction*range.extent;
+ if(recap){const chapter=sharedChapterPosition(fraction),row=summaryScrollChapters(range).find(c=>c.number===chapter.number);offset=row.scroll+chapter.local*(row.scrollEnd-row.scroll);}
  resumedReadingProgress=null;
- programScroll(fraction>0?range.inset+fraction*range.extent:0);updateProgress();
+ programScroll(fraction>0?range.inset+offset:0);updateProgress();
 };
 seekListening=function(seconds){
  const duration=activeAudioDuration(),fraction=Math.max(0,Math.min(1,seconds/duration));
@@ -82,7 +101,7 @@ seekListening=function(seconds){
 const baseProgress=updateProgress;
 updateProgress=function(){
  baseProgress();const fraction=readingProgressFraction();
- currentSummaryChapter=recap?activeSummaryChapter():1;
+ currentSummaryChapter=sharedChapterPosition(fraction).number;
  $('#chapter span:first-child').innerHTML=audioImage('dc7e6.svg')+'Глава '+currentSummaryChapter;
  $('#listeningChapter span').textContent='Глава '+currentSummaryChapter;
  $('#seek').value=Math.round(fraction*10000);$('#progress').style.setProperty('--value',fraction*100+'%');
@@ -139,18 +158,25 @@ function chapterParagraphs(chapter){
  for(const section of feed.children){if(section.matches('.summary-chapter-heading'))current=Number(section.dataset.chapter);else if(current===chapter&&section.matches('.reader-section'))result.push(...section.querySelectorAll('p'));}
  return result;
 }
-function sharedNoteAnchors(anchor,source){
+function summaryParagraphChapter(paragraph){
+ for(const c of V2_CHAPTERS)if(chapterParagraphs(c.number).includes(paragraph))return c.number;
+ return sharedChapterPosition(readingProgressFraction()).number;
+}
+function sharedNoteAnchors(anchor,source,progress=readingProgressFraction()){
  if(!anchor)return null;
  const sourceParagraphs=sharedNoteParagraphs(source),sourceOffset=sharedNoteTextOffset(sourceParagraphs,anchor);
- const sourceLength=sourceParagraphs.reduce((sum,p)=>sum+p.textContent.length,0)||1;
  const target=source===feed?$('#original'):feed;
- // The available book excerpt is chapter 1; map it within chapter 1 of the synopsis.
- const targetParagraphs=source===feed?sharedNoteParagraphs(target):chapterParagraphs(1);
- let sourceFraction=sourceOffset/sourceLength;
- if(source===feed){const firstChapter=chapterParagraphs(1);if(firstChapter.includes(anchor.paragraph))sourceFraction=sharedNoteTextOffset(firstChapter,anchor)/Math.max(1,firstChapter.reduce((sum,p)=>sum+p.textContent.length,0));}
+ let chapter=sharedChapterPosition(progress);
+ if(source===feed){
+  const number=summaryParagraphChapter(anchor.paragraph),timing=sharedChapterTimings().find(c=>c.number===number),paragraphs=chapterParagraphs(number);
+  const local=sharedNoteTextOffset(paragraphs,anchor)/Math.max(1,paragraphs.reduce((sum,p)=>sum+p.textContent.length,0));
+  chapter={...timing,local};
+ }
+ const targetParagraphs=source===feed?sharedNoteParagraphs(target):chapterParagraphs(chapter.number);
  const targetLength=targetParagraphs.reduce((sum,p)=>sum+p.textContent.length,0);
- const targetAnchor=sentenceAnchorAt(targetParagraphs,sourceFraction*targetLength);
- return{[source.id]:sourceOffset,[target.id]:targetAnchor?sharedNoteTextOffset(sharedNoteParagraphs(target),targetAnchor):0};
+ const targetFraction=source===feed?chapter.start+chapter.local*(chapter.end-chapter.start):chapter.local;
+ const targetAnchor=sentenceAnchorAt(targetParagraphs,targetFraction*targetLength);
+ return{[source.id]:sourceOffset,[target.id]:targetAnchor?sharedNoteTextOffset(sharedNoteParagraphs(target),targetAnchor):0,chapter:chapter.number};
 }
 function removeSharedNoteBlock(block){
  const previous=block.previousElementSibling,next=block.nextElementSibling;block.remove();
@@ -173,10 +199,12 @@ function appendMirroredNote(record,target){
 // Freeze an audio note's location when the editor opens, while playback may continue.
 const openNoteBeforeSharedAnchors=openNote;
 openNote=function(record=null,selection=null,options={}){
- const audio=!record&&(options.context==='audio'||options.audioSnapshot),anchors=audio?sharedNoteAnchors(noteInsertionAnchor(),recap?feed:$('#original')):null;
- const fraction=audioPosition/activeAudioDuration();
+ const audio=!record&&(options.context==='audio'||options.audioSnapshot),fraction=audioPosition/activeAudioDuration();
+ let anchor=null;
+ if(audio){if(recap){const chapter=sharedChapterPosition(fraction),paragraphs=chapterParagraphs(chapter.number),length=paragraphs.reduce((sum,p)=>sum+p.textContent.length,0);anchor=sentenceAnchorAt(paragraphs,chapter.local*length);}else anchor=noteInsertionAnchor();}
+ const anchors=audio?sharedNoteAnchors(anchor,recap?feed:$('#original'),fraction):null;
  openNoteBeforeSharedAnchors(record,selection,options);
- if(audio&&activeNote){activeNote.sharedAnchors=anchors;activeNote.audioFraction=fraction;activeNote.freezeAudioAnchor=true;}
+ if(audio&&activeNote){activeNote.sharedAnchors=anchors;activeNote.audioFraction=fraction;activeNote.freezeAudioAnchor=true;if(options.audioSnapshot)activeNote.anchor=anchor;}
 };
 function syncSharedNotes(){
  const records=allUserNotes(),alive=new Set(records.map(r=>r.id));
