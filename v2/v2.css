@@ -142,7 +142,7 @@
 #footer .toolbar button:disabled,.listening-toolbar button:disabled{opacity:1;cursor:default;filter:none}
 
 /* Passive audio carousel, Figma 4866:34886. */
-#listening #audioBookDeck{justify-content:flex-start;align-items:flex-start;gap:12px;padding:16px 20px;scroll-padding-left:20px;scroll-snap-type:none;min-height:347px}
+#listening #audioBookDeck{justify-content:flex-start;align-items:flex-start;gap:12px;padding:16px 20px 16px 30px;scroll-padding-left:20px;scroll-snap-type:none;min-height:347px}
 #listening .listening-cover-stack{flex:0 0 315px}
 #listening .audio-info-card{box-sizing:border-box;flex:0 0 300px;width:300px;height:315px;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:20px 16px;border-radius:16px;background:var(--soft);color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;cursor:grab;text-align:center}
 #listening .audio-info-card h2{font:600 22px/22px Books,serif;margin:0;flex:none}
