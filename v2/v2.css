@@ -140,3 +140,35 @@
 .note-action:focus,.note-action:focus-visible{outline:none}
 
 #footer .toolbar button:disabled,.listening-toolbar button:disabled{opacity:1;cursor:default;filter:none}
+
+/* Passive audio carousel, Figma 4866:34886. */
+#listening #audioBookDeck{justify-content:flex-start;align-items:flex-start;gap:12px;padding:16px 20px;scroll-padding-left:20px;scroll-snap-type:none;min-height:347px}
+#listening .listening-cover-stack{flex:0 0 315px}
+#listening .audio-info-card{box-sizing:border-box;flex:0 0 300px;width:300px;height:315px;display:flex;flex-direction:column;align-items:stretch;gap:14px;padding:20px 16px;border-radius:16px;background:var(--soft);color:var(--ink);overflow:hidden;user-select:none;-webkit-user-select:none;cursor:grab;text-align:center}
+#listening .audio-info-card h2{font:600 22px/22px Books,serif;margin:0;flex:none}
+#listening .audio-info-card p{font:400 15px/20px YS;margin:0;flex:none}
+#listening .audio-info-card .audio-info-label{font:500 11px/15px YS;letter-spacing:1px;color:var(--muted);text-align:center;flex:none}
+.audio-info-options{display:flex;flex-direction:column;gap:6px;flex:none}
+.audio-info-choice{display:flex;align-items:flex-start;gap:8px;padding:14px 12px;border-radius:12px;background:var(--soft);font:500 14px/19px YS;text-align:left}
+.audio-info-choice>span{flex:1;min-width:0}.audio-info-choice>b{font:500 16px/21px YS;flex:0 0 48px;text-align:right}
+#listening .audio-info-candy,#listening .audio-info-cookie{gap:12px;padding:16px 20px 20px}
+.audio-info-emoji{font:500 50px/60px Books,serif;flex:none}.audio-info-cookie .audio-info-emoji{font-size:30px;line-height:36px}
+.audio-info-copy{font:400 15px/21px YS;flex:none}.audio-info-copy strong{font-weight:500}
+#listening .audio-info-cookie p:not(.audio-info-label){line-height:21px}
+#listening .audio-info-circles,#listening .audio-info-coffee{gap:16px}
+.audio-info-heading{display:flex;flex-direction:column;gap:8px;flex:none}
+.audio-info-circle-pair{display:flex;justify-content:center;align-items:center;gap:20px;padding:2px 11px;flex:none}
+.audio-info-circles img{display:block;flex:none;max-width:none;pointer-events:none}
+#listening .audio-info-card .audio-info-caption{font:400 14px/19px YS}
+.audio-info-cups{display:flex;justify-content:center;align-items:flex-end;gap:50px;flex:none}
+.audio-info-cup{display:flex;flex-direction:column;align-items:center;gap:8px;font:500 11px/15px YS;flex:none}
+.audio-info-cup .cup-art img{left:-1.5px;top:-1.5px;pointer-events:none}
+.audio-info-video{position:relative;width:268px;height:154px;border-radius:12px;overflow:hidden;flex:none}
+.audio-info-video>img{display:block;width:268px;height:154px;object-fit:cover;pointer-events:none}
+.audio-info-video-play{position:absolute;left:calc(50% - .45px);top:calc(50% - .23px);transform:translate(-50%,-50%);width:48px;height:48px;border-radius:100px;background:var(--bg);display:grid;place-items:center;pointer-events:none}
+.audio-info-video-play img{width:24px;height:24px;display:block}
+.audio-info-video-meta{flex:none}.audio-info-video-meta h3{font:500 17px/23px YS;margin:0}
+#listening .audio-info-video-meta p{font:400 12px/16px YS;color:var(--muted)}
+#listening .audio-info-quote{padding:16px;gap:12px;border-radius:12px;text-align:left}
+.audio-info-quote blockquote{margin:0;font:italic 400 21px/29px Literata,serif;flex:none}
+#listening .audio-info-quote .audio-info-author{font:400 12px/16px YS;color:#027d88;text-align:left}

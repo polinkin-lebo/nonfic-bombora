@@ -129,7 +129,7 @@ function updateMiniPlayer(){mini.hidden=!summaryPlayback;phone.classList.toggle(
 function startSummaryPlayback(){if(listeningMode)returnToReading({keepReadingPosition:true});const starting=!summaryPlayback;summaryPlayback=true;playing=true;paused=false;updateMiniPlayer();if(starting)audioPosition=readingProgressFraction()*activeAudioDuration();updateAudio();updateProgress();}
 function stopSummaryPlayback(){summaryPlayback=false;playing=false;paused=false;updateAudio();updateMiniPlayer();updateProgress();updateOriginalAssist();}
 const openFullAudio=openListening;
-openListening=function(){if(recap){startSummaryPlayback();showControls(true);return;}stopSummaryPlayback();syncSharedNotes();openFullAudio();renderBookAudioNotes();};$('#listen').onclick=openListening;
+openListening=function(){if(summaryPlayback)stopSummaryPlayback();syncSharedNotes();openFullAudio();renderBookAudioNotes();};$('#listen').onclick=openListening;
 const switchBeforeV2=switchRecap;
 switchRecap=function(on,options={}){selectReadingMode(on?'summary':bookMode,options);};
 $('#miniPause').onclick=()=>{playing=!playing;updateMiniPlayer();};$('#miniClose').onclick=stopSummaryPlayback;$('#miniNotes').onclick=()=>openNote(null,null,{audioSnapshot:true});
@@ -232,7 +232,7 @@ deleteReaderNote=function(record){if(record.context==='audio'){for(const block o
 const refreshBeforeV2=refreshAudioNotes;
 refreshAudioNotes=function(){syncSharedNotes();renderBookAudioNotes();};
 const refreshCreatedBeforeV2=refreshCreatedAudioNotes;
-refreshCreatedAudioNotes=function(id,reveal){syncSharedNotes();renderBookAudioNotes();if(reveal&&id){const page=audioBookDeck.querySelector('[data-audio-note-page="'+id+'"]');if(page)audioBookDeck.scrollTo({left:page.offsetLeft-16,behavior:"smooth"});}};
+refreshCreatedAudioNotes=function(id,reveal){syncSharedNotes();renderBookAudioNotes();if(reveal&&id){const page=audioBookDeck.querySelector('[data-audio-note-page="'+id+'"]');if(page)audioBookDeck.scrollTo({left:page.offsetLeft-20,behavior:"smooth"});}};
 renderBookAudioNotes=function(){audioBookDeck.querySelectorAll('.audio-book-note').forEach(n=>n.remove());for(const record of allUserNotes()){const page=document.createElement('article');page.className='audio-book-note';page.dataset.audioNotePage=record.id;renderCreatedAudioNote(page,record);const card=page.querySelector('.note-card');card.querySelector('.note-edit').onclick=e=>{e.stopPropagation();openNote({text:record.text,context:'audio',onSave:value=>{record.text=value;if(record.block)record.block.querySelector('.note-copy').textContent=value;syncSharedNotes();},focusAfterSave:e.currentTarget},null,{context:'audio'});};card.querySelector('.note-delete').onclick=e=>{e.stopPropagation();deleteReaderNote(record);};audioBookDeck.append(page);}};
 // The full audiobook contains only the cover and shared personal notes.
 buildAudioDeck=function(){};
@@ -261,7 +261,6 @@ function restoreReadingPlace(place){
 function selectReadingMode(mode,options={}){
  const previous=currentReadingMode(),changed=previous!==mode,wasAudio=listeningMode,audioFraction=audioPosition/activeAudioDuration();
  if(changed)modeReadingPlaces.set(previous,captureReadingPlace());
- const wasRecap=recap;
  if(mode!=='summary'){
   if(summaryPlayback)stopSummaryPlayback();
   bookMode=mode;
@@ -271,16 +270,9 @@ function selectReadingMode(mode,options={}){
   densityBeforeModes(options.densityValue??(mode==='original'?0:lastInsertionDensity));
   if(density>0)lastInsertionDensity=density;
  }
- if(mode==='summary'&&!wasRecap&&wasAudio){
-  returnToReading({keepReadingPosition:true});
-  startSummaryPlayback();
- }
  syncSharedNotes();
  if(changed&&!options.target){resumedReadingProgress=null;restoreReadingPlace(modeReadingPlaces.get(mode));}
- if(mode==='summary'&&!wasRecap){
-  if(wasAudio)resumeReadingProgress(audioFraction);
-  audioPosition=readingProgressFraction()*activeAudioDuration();updateMiniPlayer();
- }
+ if(wasAudio&&changed){resumeReadingProgress(audioFraction);audioPosition=audioFraction*activeAudioDuration();updateListening();}
  updateProgress();updateOriginalAssist();
 }
 setInsertionDensity=function(value){
