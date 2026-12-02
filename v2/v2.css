@@ -172,3 +172,6 @@
 #listening .audio-info-quote{padding:16px;gap:12px;border-radius:12px;text-align:left}
 .audio-info-quote blockquote{margin:0;font:italic 400 21px/29px Literata,serif;flex:none}
 #listening .audio-info-quote .audio-info-author{font:400 12px/16px YS;color:#027d88;text-align:left}
+
+/* Personal notes share centered text in reading, audio and the editor. */
+.note-card,.note-copy,#noteText{text-align:center}
