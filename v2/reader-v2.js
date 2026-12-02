@@ -129,7 +129,7 @@ function updateMiniPlayer(){mini.hidden=!summaryPlayback;phone.classList.toggle(
 function startSummaryPlayback(){if(listeningMode)returnToReading({keepReadingPosition:true});const starting=!summaryPlayback;summaryPlayback=true;playing=true;paused=false;updateMiniPlayer();if(starting)audioPosition=readingProgressFraction()*activeAudioDuration();updateAudio();updateProgress();}
 function stopSummaryPlayback(){summaryPlayback=false;playing=false;paused=false;updateAudio();updateMiniPlayer();updateProgress();updateOriginalAssist();}
 const openFullAudio=openListening;
-openListening=function(){const entering=!listeningMode;if(summaryPlayback)stopSummaryPlayback();syncSharedNotes();openFullAudio();renderBookAudioNotes();if(entering)audioBookDeck.scrollLeft=0;};$('#listen').onclick=openListening;
+openListening=function(){if(recap){startSummaryPlayback();return;}const entering=!listeningMode;if(summaryPlayback)stopSummaryPlayback();syncSharedNotes();openFullAudio();renderBookAudioNotes();if(entering)audioBookDeck.scrollLeft=0;};$('#listen').onclick=openListening;
 const switchBeforeV2=switchRecap;
 switchRecap=function(on,options={}){selectReadingMode(on?'summary':bookMode,options);};
 $('#miniPause').onclick=()=>{playing=!playing;updateMiniPlayer();};$('#miniClose').onclick=stopSummaryPlayback;$('#miniNotes').onclick=()=>openNote(null,null,{audioSnapshot:true});
@@ -272,7 +272,7 @@ function selectReadingMode(mode,options={}){
  }
  syncSharedNotes();
  if(changed&&!options.target){resumedReadingProgress=null;restoreReadingPlace(modeReadingPlaces.get(mode));}
- if(wasAudio&&changed){resumeReadingProgress(audioFraction);audioPosition=audioFraction*activeAudioDuration();updateListening();}
+ if(wasAudio&&changed){resumeReadingProgress(audioFraction);audioPosition=audioFraction*activeAudioDuration();updateListening();if(mode==='summary')startSummaryPlayback();}
  updateProgress();updateOriginalAssist();
 }
 setInsertionDensity=function(value){
