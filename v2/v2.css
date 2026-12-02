@@ -178,3 +178,12 @@
 
 /* Header navigation is decorative in the source mockup. */
 .book-row .circle:disabled{opacity:1;cursor:default;filter:none;background:rgba(90,57,30,.05)}
+
+/* Audio cards retain the same small interactions as their reading counterparts. */
+.audio-info-choice{width:100%;cursor:pointer}
+.audio-info-choice[aria-pressed=true]{background:var(--elements20)}
+.audio-info-circle-pair{width:100%;margin:0;cursor:pointer}
+.audio-info-circle-pair img{transition:clip-path .2s}
+.audio-info-circle-pair.revealed img{clip-path:circle(11.25px at 50% 50%)}
+.audio-info-cups{width:100%;padding:0;cursor:pointer}
+.audio-info-video{padding:0;cursor:pointer}
