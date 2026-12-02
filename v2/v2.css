@@ -175,3 +175,6 @@
 
 /* Personal notes share centered text in reading, audio and the editor. */
 .note-card,.note-copy,#noteText{text-align:center}
+
+/* Header navigation is decorative in the source mockup. */
+.book-row .circle:disabled{opacity:1;cursor:default;filter:none;background:rgba(90,57,30,.05)}
